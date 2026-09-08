@@ -64,6 +64,10 @@ assert.match(html, /while\(lista\.children\.length<bloco\.itens\.length\)addCont
 assert.doesNotMatch(html, /Assunto repetido em/, 'Assuntos com o mesmo texto devem ser aceitos exatamente como digitados');
 assert.doesNotMatch(html, /Há um subassunto repetido/, 'Subassuntos repetidos também devem ser aceitos quando intencionais');
 assert.match(html, /await save\('estudo:materias'\)/, 'O modal só pode fechar depois que os subassuntos forem gravados');
+assert.match(html, /\$\('#matSave'\)\.onclick=async/, 'O editor completo deve aguardar a confirmação do salvamento');
+assert.match(html, /Não foi possível confirmar o salvamento\. Seu rascunho foi preservado\./, 'Falha de gravação deve manter o rascunho do editor');
+assert.match(html, /if\(r\?\.ignorada\).*versaoConfirmada/s, 'Conflito entre celular e PC deve reenviar a edição recém-confirmada');
+assert.match(html, /offQueue\(\)\.some\(item=>item\.chave===chave\)/, 'Sync remoto não pode apagar uma edição local ainda pendente');
 assert.match(html, /renderizarSyncPendente/, 'Uma sincronização adiada por campo focado deve renderizar assim que possível');
 assert.match(html, /item\.classList\.toggle\('is-sub',nivel>0\)/, 'O editor móvel deve identificar visualmente cada subassunto');
 assert.match(html, /`SUB \$\{nivel\}`/, 'O nível do subassunto deve permanecer visível no celular');
