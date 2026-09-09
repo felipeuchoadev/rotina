@@ -25,6 +25,9 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0; padding:0; overflow-x:clip;}
 html.modal-open,body.modal-open{overflow:hidden!important;overscroll-behavior:none;}
+/* O gesto que termina uma rolagem da sheet nunca pode atravessar para a barra
+   inferior. A navegação volta a aceitar toque assim que o modal é fechado. */
+html.modal-open .nav{pointer-events:none!important;}
 /* html pega a cor do tema pra NUNCA aparecer branco por trás (overscroll/teclado no celular) */
 html{background:var(--bg2);}
 body{
@@ -866,7 +869,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v170';
+const APP_BUILD = 'redzone-v171';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -1539,8 +1542,8 @@ function renderNav(){
   $('#navInner').innerHTML = tabs.map(t=>`
     <button data-tab="${t.id}" class="${activeTab===t.id?'active':''}">
       ${svgIcon(NAV_ICO[t.id])}<span class="nav-label">${t.id==='alimentacao'&&innerWidth<900?'Comida':t.label}</span></button>`).join('')+(innerWidth<900&&!adminPuro?`<button type="button" data-more class="${secundarias.includes(activeTab)?'active':''}">${svgIcon('i-history')}<span class="nav-label">Mais</span></button>`:'');
-  $$('#navInner button[data-tab]').forEach(b=> b.onclick=()=>go(b.dataset.tab));
-  const mais=$('#navInner [data-more]'); if(mais) mais.onclick=()=>{openSheet(`<h3>Mais áreas</h3><p class="small muted">Escolha onde deseja entrar.</p>${todas.filter(t=>secundarias.includes(t.id)).map(t=>`<button class="rowitem" data-more-tab="${t.id}" style="width:100%;color:var(--text)"><span style="font-size:24px">${t.ico}</span><span class="txt"><span class="t">${t.label}</span></span></button>`).join('')}`);$$('#sheet [data-more-tab]').forEach(b=>b.onclick=()=>{const destino=b.dataset.moreTab;_sheetSaveIntent=true;closeSheet();go(destino)});};
+  $$('#navInner button[data-tab]').forEach(b=> b.onclick=e=>{if($('#overlay')?.classList.contains('show')){e.preventDefault();e.stopPropagation();return;}go(b.dataset.tab)});
+  const mais=$('#navInner [data-more]'); if(mais) mais.onclick=e=>{if($('#overlay')?.classList.contains('show')){e.preventDefault();e.stopPropagation();return;}openSheet(`<h3>Mais áreas</h3><p class="small muted">Escolha onde deseja entrar.</p>${todas.filter(t=>secundarias.includes(t.id)).map(t=>`<button class="rowitem" data-more-tab="${t.id}" style="width:100%;color:var(--text)"><span style="font-size:24px">${t.ico}</span><span class="txt"><span class="t">${t.label}</span></span></button>`).join('')}`);$$('#sheet [data-more-tab]').forEach(b=>b.onclick=()=>{const destino=b.dataset.moreTab;_sheetSaveIntent=true;closeSheet();go(destino)});};
 }
 // gaveta lateral (celular)
 function limparArrasteDrawer(){const nav=$('#nav'),fundo=$('#navBackdrop');nav?.classList.remove('swiping');fundo?.classList.remove('swiping');nav?.style.removeProperty('transform');fundo?.style.removeProperty('opacity');}
