@@ -869,7 +869,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v171';
+const APP_BUILD = 'redzone-v172';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -916,6 +916,10 @@ const Store = {
 // aplica uma mudança de estado vinda de OUTRO aparelho do mesmo usuário (sync ao vivo)
 function applyRemoteState(chave, valor, versao=0){
   if(!S) return; const prop=cameMap(chave); if(!prop) return;
+  // O editor mantém referências para a matéria aberta. Substituir S.materias
+  // durante a digitação faria a tela parecer correta, mas salvaria a cópia remota
+  // antiga. A própria gravação confirmada resolve a versão ao terminar.
+  if(chave==='estudo:materias'&&_sheetDraftDirty&&$('#matGrupos')&&$('#overlay')?.classList.contains('show'))return;
   // Uma edição confirmada neste aparelho e ainda na fila é a cópia mais nova
   // conhecida aqui. Não deixe um evento remoto apagar esse trabalho antes do retry.
   if(offQueue().some(item=>item.chave===chave)) return;

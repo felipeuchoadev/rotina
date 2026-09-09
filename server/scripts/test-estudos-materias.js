@@ -70,6 +70,7 @@ assert.match(html, /if\(r\?\.ignorada\).*versaoConfirmada/s, 'Conflito entre cel
 assert.match(html, /offQueue\(\)\.some\(item=>item\.chave===chave\)/, 'Sync remoto não pode apagar uma edição local ainda pendente');
 assert.match(html, /html\.modal-open \.nav\{pointer-events:none!important;\}/, 'A barra inferior não pode receber o fim do gesto de rolagem de um modal');
 assert.match(html, /if\(\$\('#overlay'\)\?\.classList\.contains\('show'\)\)\{e\.preventDefault\(\);e\.stopPropagation\(\);return;\}go\(b\.dataset\.tab\)/, 'Botões de aba precisam ignorar qualquer toque residual enquanto a sheet está aberta');
+assert.match(html, /chave==='estudo:materias'&&_sheetDraftDirty&&\$\('#matGrupos'\)/, 'Sincronização não pode trocar a matéria que está sendo editada por uma referência antiga');
 assert.match(html, /renderizarSyncPendente/, 'Uma sincronização adiada por campo focado deve renderizar assim que possível');
 assert.match(html, /item\.classList\.toggle\('is-sub',nivel>0\)/, 'O editor móvel deve identificar visualmente cada subassunto');
 assert.match(html, /`SUB \$\{nivel\}`/, 'O nível do subassunto deve permanecer visível no celular');
