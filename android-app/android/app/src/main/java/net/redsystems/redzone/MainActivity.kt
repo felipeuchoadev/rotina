@@ -3,6 +3,9 @@ package net.redsystems.redzone
 import android.Manifest
 import android.app.AlarmManager
 import android.app.DownloadManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -156,6 +159,17 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun syncDashboard(json: String) { runCatching { WidgetData.sync(this@MainActivity, json) } }
         @JavascriptInterface fun syncReminders(json: String) { runCatching { NativeReminderScheduler.sync(this@MainActivity, json) } }
         @JavascriptInterface fun showNotification(json: String) { runCatching { NativeNotifications.show(this@MainActivity, json) } }
+        @JavascriptInterface fun pinWidget(type: String) {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT < 26) { Toast.makeText(this@MainActivity, "Pressione a tela inicial e abra Widgets > REDZONE", Toast.LENGTH_LONG).show(); return@runOnUiThread }
+                val provider = when(type) { "actions" -> QuickActionsWidget::class.java; "water" -> WaterWidget::class.java; else -> MissionWidget::class.java }
+                val manager=getSystemService(APPWIDGET_SERVICE) as AppWidgetManager
+                val component=ComponentName(this@MainActivity,provider)
+                if(!manager.isRequestPinAppWidgetSupported){Toast.makeText(this@MainActivity,"Seu iniciador usa o menu Widgets. Procure por REDZONE.",Toast.LENGTH_LONG).show();return@runOnUiThread}
+                val callback=PendingIntent.getActivity(this@MainActivity,type.hashCode(),Intent(this@MainActivity,MainActivity::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                manager.requestPinAppWidget(component,null,callback)
+            }
+        }
         @JavascriptInterface fun requestExactAlarmPermission() {
             if (Build.VERSION.SDK_INT >= 31 && !(getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms())
                 runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))) } }

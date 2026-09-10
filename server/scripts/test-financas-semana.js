@@ -26,5 +26,6 @@ assert.match(html,/Celular: gaveta lateral esquerda/);
 assert.match(html,/transform:translateX\(-106%\)!important/);
 assert.match(html,/const tabs=todas/);
 assert.match(html,/window\.RedzoneNative\?\.requestInitialPermissions/);
-assert.match(html,/Cobertura automática completa/);
+assert.match(html,/Central de notificações/);
+assert.match(html,/Adicionar widgets REDZONE/);
 console.log('FINANCAS_SEMANA_TEST=OK');

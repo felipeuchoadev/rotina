@@ -870,7 +870,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v177';
+const APP_BUILD = 'redzone-v178';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -4718,10 +4718,14 @@ function renderPerfilConfig(){
     <div class="card">
       <div class="h">Notificações & Modo Try Hard</div>
       <label class="rowitem"><input type="checkbox" id="cfNotif" ${c.notif?'checked':''} style="width:24px;height:24px"><div class="txt"><div class="t">Permitir notificações</div><div class="s">Lembretes no horário dos hábitos.</div></div></label>
-      <div class="rowitem"><div style="font-size:24px">🛰️</div><div class="txt"><div class="t">Cobertura automática completa</div><div class="s">Alarmes, rotina, plano diário, treino, estudos, refeições, água, contas, datas importantes, mensagens, interações sociais e perda de XP/patente.</div></div></div>
+      <div class="rowitem" id="cfCoverage" style="cursor:pointer"><div style="font-size:24px">🛰️</div><div class="txt"><div class="t">Central de notificações</div><div class="s">Veja a cobertura, teste um aviso e confira as categorias.</div></div><span class="muted" style="font-size:20px">›</span></div>
       <label class="rowitem"><input type="checkbox" id="cfTry" ${c.tryHard?'checked':''} style="width:24px;height:24px"><div class="txt"><div class="t">Modo Try Hard 🔥</div><div class="s">Aqui o bicho pega: o app floda notificação e alarme SEM PARAR até você cumprir. Desligado, ele ainda cobra — só que na metade da intensidade.</div></div></label>
       <div class="rowitem" id="cfSomNotif" style="cursor:pointer"><div class="txt"><div class="t">🔔 Sons das notificações</div><div class="s">Escolha sons diferentes para mensagens, lembretes, interações e avisos.</div></div><span class="muted" style="font-size:20px">›</span></div>
       <div class="rowitem" id="cfTryOpts" style="cursor:pointer"><div class="txt"><div class="t">⚙️ Opções do Try Hard</div><div class="s">Sirene do alarme, vibração e intervalo das cobranças.</div></div><span class="muted" style="font-size:20px">›</span></div>
+    </div>
+    <div class="card">
+      <div class="h">Tela inicial do celular</div>
+      <div class="rowitem" id="cfWidgets" style="cursor:pointer"><div style="font-size:24px">📲</div><div class="txt"><div class="t">Adicionar widgets REDZONE</div><div class="s">Missão diária, atalhos rápidos, água, patente e XP.</div></div><span class="muted" style="font-size:20px">›</span></div>
     </div>
     <div class="card">
       <div class="h">Conta</div>
@@ -4736,10 +4740,22 @@ function renderPerfilConfig(){
   $('#cfTry').onchange=async e=>{ S.config.tryHard=e.target.checked; if(e.target.checked&&'Notification' in window&&Notification.permission!=='granted'){ const perm=await Notification.requestPermission(); if(perm==='granted'){ S.config.notif=true; subscribePush(); toast('Try Hard e notificações autorizados.'); } else toast('Try Hard ligado, mas o celular bloqueou as notificações. Autorize nas configurações do REDZONE no aparelho.'); } save('config'); startTryHard(); };
   $('#cfSomNotif').onclick=somNotificacaoSheet;
   $('#cfTryOpts').onclick=tryHardOpcoesSheet;
+  $('#cfCoverage').onclick=centralNotificacoesSheet;
+  $('#cfWidgets').onclick=widgetsSheet;
   $('#cfEmail').onclick=trocarEmailSheet;
   $('#cfSenha').onclick=trocarSenhaSheet;
   $('#cfSecP').onclick=perguntaSegurancaSheet;
   $('#cfDel').onclick=excluirContaSheet;
+}
+function centralNotificacoesSheet(){
+  const ativo=!!S.config?.notif,nativo=!!window.RedzoneNative;
+  openSheet(`<h3>🛰️ Central de notificações</h3><div class="card"><div class="h">Status</div><p style="color:${ativo?'var(--ok)':'var(--accent2)'};font-weight:900">${ativo?'● ATIVAS':'● DESATIVADAS'}</p><p class="small muted">${nativo?'Entrega nativa do Android preparada. Os avisos não vistos permanecem na barra de notificações.':'Entrega pelo navegador/PWA. Autorize este site nas configurações do aparelho.'}</p></div><div class="card"><div class="h">Cobertura atual</div>${[['⏰','Alarmes e rotina'],['🏋️','Treinos e plano diário'],['📚','Estudos e conteúdos'],['🍽️','Refeições e água'],['💳','Contas e vencimentos'],['🎖️','XP e patente'],['💬','Mensagens e Batalha'],['📅','Datas importantes']].map(x=>`<div class="rowitem"><div style="font-size:22px">${x[0]}</div><div class="txt"><div class="t">${x[1]}</div><div class="s">Cobertura automática ativa quando houver algo relevante.</div></div><span style="color:var(--ok)">✓</span></div>`).join('')}</div><button class="btn" id="notifTeste" style="width:100%">🔔 Enviar notificação de teste</button>`);
+  $('#notifTeste').onclick=()=>{if(!S.config.notif)return toast('Ative as notificações primeiro.');notify('REDZONE — Teste concluído','Sua central de notificações está funcionando.','inicio',true);toast('Notificação de teste enviada.')};
+}
+function widgetsSheet(){
+  const nativo=!!window.RedzoneNative?.pinWidget;
+  openSheet(`<h3>📲 Widgets REDZONE</h3><p class="small muted">Escolha um modelo. O Android mostrará a confirmação para colocá-lo na tela inicial.</p>${[['mission','🎯','Missão de hoje','Objetivos, progresso, patente e XP.'],['actions','⚡','Ações rápidas','Atalhos para treino, estudo, rotina e finanças.'],['water','💧','Água e patente','Meta de água, progresso e XP.']].map(x=>`<button class="rowitem" data-pin-widget="${x[0]}" style="width:100%;color:var(--text);cursor:pointer"><span style="font-size:28px">${x[1]}</span><span class="txt"><span class="t">${x[2]}</span><span class="s">${x[3]}</span></span><span class="muted" style="font-size:20px">＋</span></button>`).join('')}<div class="card small muted">${nativo?'Se o celular não mostrar a confirmação, pressione um espaço vazio da tela inicial e escolha Widgets → REDZONE.':'Os widgets são exclusivos do APK nativo. Atualize o REDZONE no celular para a versão mais recente.'}</div>`);
+  $$('[data-pin-widget]').forEach(b=>b.onclick=()=>{if(!nativo)return toast('Atualize e abra pelo aplicativo REDZONE no celular.');window.RedzoneNative.pinWidget(b.dataset.pinWidget)});
 }
 function trocarEmailSheet(){
   openSheet(`<h3>Trocar e-mail</h3>
