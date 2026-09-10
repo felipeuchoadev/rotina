@@ -393,7 +393,7 @@ button.rowitem{width:100%;text-align:left;font:inherit}
 /* Overlay genérico (sheet) */
 .overlay{position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.62); display:none; align-items:flex-end;}
 .overlay.show{display:flex;}
-.sheet{background:var(--surface); width:100%; max-width:520px; margin:0 auto; border-radius:26px 26px 0 0; padding:20px 16px calc(24px + env(safe-area-inset-bottom)); max-height:min(90vh,var(--app-vvh,90vh)); overflow-y:auto;overflow-x:hidden; overscroll-behavior:contain; box-shadow:0 -24px 54px rgba(0,0,0,.5);}
+.sheet{background:var(--surface);width:100%;max-width:520px;margin:0 auto;border-radius:26px 26px 0 0;padding:20px 16px calc(42px + env(safe-area-inset-bottom));height:min(90dvh,var(--app-vvh,90dvh));max-height:min(90dvh,var(--app-vvh,90dvh));min-height:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-shadow:0 -24px 54px rgba(0,0,0,.5)}
 .overlay:has(.permission-onboarding){z-index:190;align-items:stretch;background:var(--bg)}
 .overlay:has(.permission-onboarding) .sheet{height:100dvh;max-height:none;border-radius:0;padding:24px 18px calc(24px + env(safe-area-inset-bottom));display:flex;overflow-y:auto}
 .permission-onboarding{margin:auto;width:min(520px,100%);padding-bottom:8px}.permission-onboarding #permitirRecursos{position:sticky;bottom:0;margin-top:16px;box-shadow:0 -14px 28px var(--surface)}
@@ -869,7 +869,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v173';
+const APP_BUILD = 'redzone-v174';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -1611,7 +1611,7 @@ function go(tab, isBack, restaurarSalvo=false){
 }
 
 function chavePermissoesIniciais(){ return `rz:permissions:v1:${currentUser||S?.profile?.username||'usuario'}`; }
-function permissoesIniciaisConcluidas(){ try{return !!localStorage.getItem(chavePermissoesIniciais())}catch(e){return false} }
+function permissoesIniciaisConcluidas(){ try{return !!S?.config?.permissionsPrepared||!!localStorage.getItem(chavePermissoesIniciais())}catch(e){return !!S?.config?.permissionsPrepared} }
 async function solicitarPermissoesIniciais(){
   if(!S||S.profile.isAdmin||emModoSuporte()||permissoesIniciaisConcluidas()) return;
   openSheet(`<div class="permission-onboarding">
@@ -1646,8 +1646,9 @@ async function solicitarPermissoesIniciais(){
       }
     }catch(e){ resultado.notificacoes='negada'; }
     try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify(resultado))}catch(e){}
+    S.config.permissionsPrepared=true; await save('config');
     closeSheet();
-    toast(resultado.notificacoes==='granted'&&resultado.camera==='permitida'?'REDZONE pronto. Permissões configuradas. ✅':window.RedzoneNative?'Confirme as permissões nas janelas oficiais do REDZONE.':'Permissões registradas. Você pode alterá-las nas configurações do navegador.');
+    toast(resultado.notificacoes==='granted'&&resultado.camera==='permitida'?'REDZONE pronto. Permissões configuradas. ✅':window.RedzoneNative?'Confirme as permissões nas janelas oficiais do REDZONE.':'Permissões registradas. Você pode alterá-las nas configurações do aparelho.');
   };
 }
 window.redzoneNativePermissionsResult=(grants)=>{try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify({...grants,em:new Date().toISOString()}))}catch(e){};toast('Permissões do REDZONE atualizadas. ✅')};
@@ -2937,7 +2938,7 @@ function editMateriaSheet(mid){
     el.innerHTML=`<div class="materia-grupo-top"><span class="study-tree-folder">📁</span><input maxlength="120" placeholder="Ex: Acentuação" value="${esc(grupo?.nome||'')}"><button type="button" class="materia-editor-remove grupo-remove" aria-label="Remover conteúdo principal">🗑️</button></div><div class="materia-editor-list"></div><p class="small muted grupo-sem-conteudo">Pasta vazia.</p><div class="materia-grupo-actions"><button type="button" class="btn sm ghost grupo-add-conteudo">＋ Adicionar assunto</button><button type="button" class="btn sm ghost grupo-add-novo">＋ Novo conteúdo</button></div>`;
     $('.grupo-remove',el).onclick=()=>{ el.remove(); $('#matSemGrupo').style.display=$$('.materia-grupo-editor',gruposBox).length?'none':'block'; toast('Conteúdo retirado desta edição. Salve para confirmar.'); };
     $('.grupo-add-conteudo',el).onclick=()=>addConteudo(el,null,true);
-    $('.grupo-add-novo',el).onclick=()=>addGrupo(null,true);
+    $('.grupo-add-novo',el).onclick=e=>{const b=e.currentTarget;if(b.dataset.acionado)return;b.dataset.acionado='1';addGrupo(null,true);setTimeout(()=>delete b.dataset.acionado,500)};
     gruposBox.appendChild(el); (grupo?conteudosOrdenados(m,grupo.id):[]).forEach(({conteudo,nivel})=>addConteudo(el,conteudo,false,nivel,conteudo.parentId||'')); atualizarNumeros(el); $('#matSemGrupo').style.display='none'; if(focar)$('.materia-grupo-top input',el).focus({preventScroll:true});
   };
   gruposMateria(m).forEach(g=>addGrupo(g));
@@ -4376,7 +4377,7 @@ function bindAcoesComentarios(postId,recarregar){
 async function openComentarios(postId,focusCommentId=null){
   openSheet(`<h3>Comentários</h3>
     <div id="comLista" class="muted small" style="margin-bottom:12px">Carregando…</div>
-    <div class="keyboard-actions"><div class="field" style="margin:0 0 10px"><textarea id="comTxt" class="auto" placeholder="Escreve um comentário, soldado..."></textarea></div>
+    <div class="keyboard-actions"><div class="field" style="margin:0 0 10px"><textarea id="comTxt" class="auto" placeholder="Escreve um comentário, ${esc(patenteAtualNome().toLowerCase())}..."></textarea></div>
     <button class="btn ok" id="comEnviar">Comentar</button></div>`);
   const ta=$('#comTxt'); autoGrow(ta); ta.oninput=()=>autoGrow(ta);
   async function carregar(){
@@ -4406,7 +4407,7 @@ async function abrirPost(postId,focusCommentId=null){
     <div id="postUnico">${feedPostHTML(post)}</div>
     <div id="comLista" class="muted small" style="margin:12px 0">Carregando comentários…</div>
     ${off?'<p class="muted small">Comentários desativados nesta publicação.</p>':`
-    <div class="keyboard-actions"><div class="field" style="margin:0 0 10px"><textarea id="comTxt" class="auto" placeholder="Escreve um comentário, soldado..."></textarea></div>
+    <div class="keyboard-actions"><div class="field" style="margin:0 0 10px"><textarea id="comTxt" class="auto" placeholder="Escreve um comentário, ${esc(patenteAtualNome().toLowerCase())}..."></textarea></div>
     <button class="btn ok" id="comEnviar">Comentar</button></div>`}`);
   bindFeedVideos();
   // ações do próprio post (curtir / comentar via ícone / abrir perfil / menu)
@@ -4717,8 +4718,8 @@ function renderPerfilConfig(){
     </div>`;
   $('#cfEdit').onchange=e=>{ S.config.editMode=e.target.checked; save('config'); toast(e.target.checked?'Modo edição ON':'Modo edição OFF'); };
   $('#cfPriv').onchange=async e=>{ S.profile.privado=e.target.checked; try{ await api('/perfil',{method:'PATCH',body:{privado:e.target.checked}}); toast(e.target.checked?'Perfil agora é privado.':'Perfil agora é público.'); }catch(err){ toast('Falha ao salvar.'); } };
-  $('#cfNotif').onchange=async e=>{if(!e.target.checked){S.config.notif=false;await save('config');return}if(!('Notification'in window)){e.target.checked=false;S.config.notif=false;await save('config');return toast('Este navegador não oferece notificações.')}const perm=await Notification.requestPermission();if(perm!=='granted'){e.target.checked=false;S.config.notif=false;await save('config');toast('Notificações continuam desligadas. Autorize nas configurações do navegador.');return}S.config.notif=true;await save('config');subscribePush();toast('Notificações ligadas.')};
-  $('#cfTry').onchange=async e=>{ S.config.tryHard=e.target.checked; if(e.target.checked&&'Notification' in window&&Notification.permission!=='granted'){ const perm=await Notification.requestPermission(); if(perm==='granted'){ S.config.notif=true; subscribePush(); toast('Try Hard e notificações autorizados.'); } else toast('Try Hard ligado, mas o celular bloqueou as notificações. Autorize nas configurações do navegador.'); } save('config'); startTryHard(); };
+  $('#cfNotif').onchange=async e=>{if(!e.target.checked){S.config.notif=false;await save('config');return}if(!('Notification'in window)){e.target.checked=false;S.config.notif=false;await save('config');return toast('Este aparelho não oferece notificações.')}const perm=await Notification.requestPermission();if(perm!=='granted'){e.target.checked=false;S.config.notif=false;await save('config');toast('Notificações continuam desligadas. Autorize nas configurações do REDZONE no aparelho.');return}S.config.notif=true;await save('config');subscribePush();toast('Notificações ligadas.')};
+  $('#cfTry').onchange=async e=>{ S.config.tryHard=e.target.checked; if(e.target.checked&&'Notification' in window&&Notification.permission!=='granted'){ const perm=await Notification.requestPermission(); if(perm==='granted'){ S.config.notif=true; subscribePush(); toast('Try Hard e notificações autorizados.'); } else toast('Try Hard ligado, mas o celular bloqueou as notificações. Autorize nas configurações do REDZONE no aparelho.'); } save('config'); startTryHard(); };
   $('#cfSomNotif').onclick=somNotificacaoSheet;
   $('#cfTryOpts').onclick=tryHardOpcoesSheet;
   $('#cfEmail').onclick=trocarEmailSheet;
@@ -5144,3 +5145,4 @@ document.addEventListener('visibilitychange',renovarPushEmSegundoPlano);
 </script>
 </body>
 </html>
+
