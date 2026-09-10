@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/notification_root" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="14dp" android:gravity="center_vertical">
+    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/redzone_logo" android:contentDescription="REDZONE" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+        <TextView android:id="@+id/notification_category" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="REDZONE" android:textColor="#FFFF3B48" android:textSize="11sp" android:textStyle="bold" />
+        <TextView android:id="@+id/notification_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Nova missão" android:textColor="#FFFFFFFF" android:textSize="15sp" android:textStyle="bold" />
+        <TextView android:id="@+id/notification_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:maxLines="4" android:text="Abra o REDZONE." android:textColor="#FFD6D8DE" android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

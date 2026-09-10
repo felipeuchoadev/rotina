@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(9, 10, 14); window.navigationBarColor = Color.rgb(16, 17, 22)
+        NativeNotifications.createChannels(this)
         createContent(); configureWebView(); loadRequestedUrl(intent)
         UpdateManager.check(this)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -152,6 +153,9 @@ class MainActivity : ComponentActivity() {
             }
         }
         @JavascriptInterface fun syncAlarms(json: String) { runCatching { AlarmScheduler.sync(this@MainActivity, json) } }
+        @JavascriptInterface fun syncDashboard(json: String) { runCatching { WidgetData.sync(this@MainActivity, json) } }
+        @JavascriptInterface fun syncReminders(json: String) { runCatching { NativeReminderScheduler.sync(this@MainActivity, json) } }
+        @JavascriptInterface fun showNotification(json: String) { runCatching { NativeNotifications.show(this@MainActivity, json) } }
         @JavascriptInterface fun requestExactAlarmPermission() {
             if (Build.VERSION.SDK_INT >= 31 && !(getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms())
                 runOnUiThread { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))) } }

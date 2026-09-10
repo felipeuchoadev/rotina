@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+    <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="REDZONE · AÇÕES RÁPIDAS" android:textColor="#FFFF515D" android:textSize="13sp" android:textStyle="bold" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center">
+        <Button android:id="@+id/action_training" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="🏋 Treino" android:textAllCaps="false" android:textSize="12sp" />
+        <Button android:id="@+id/action_study" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="📚 Estudo" android:textAllCaps="false" android:textSize="12sp" />
+        <Button android:id="@+id/action_routine" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="⏰ Rotina" android:textAllCaps="false" android:textSize="12sp" />
+        <Button android:id="@+id/action_finance" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:text="💳 Finanças" android:textAllCaps="false" android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

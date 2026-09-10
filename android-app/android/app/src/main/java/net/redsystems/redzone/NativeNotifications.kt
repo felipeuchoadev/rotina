@@ -1,0 +1,41 @@
+package net.redsystems.redzone
+
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.widget.RemoteViews
+import androidx.core.app.NotificationCompat
+import org.json.JSONArray
+import org.json.JSONObject
+
+object NativeNotifications {
+    private val channels=listOf("routine" to "Rotina", "training" to "Treinos", "study" to "Estudos", "food" to "Alimentação", "finance" to "Finanças", "social" to "Mensagens e Batalha", "system" to "REDZONE")
+    fun createChannels(context:Context){if(Build.VERSION.SDK_INT<26)return;val m=context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager;channels.forEach{(id,name)->m.createNotificationChannel(NotificationChannel("redzone_$id",name,NotificationManager.IMPORTANCE_HIGH).apply{description="Avisos personalizados do REDZONE"})}}
+    fun show(context:Context,raw:String){val d=runCatching{JSONObject(raw)}.getOrNull()?:return;show(context,d)}
+    fun show(context:Context,d:JSONObject){
+        createChannels(context)
+        val category=d.optString("category","system").takeIf{c->channels.any{it.first==c}}?:"system"
+        val tag=d.optString("tag","redzone-${System.currentTimeMillis()}")
+        val url=d.optString("url",MainActivity.APP_URL);val content=PendingIntent.getActivity(context,tag.hashCode(),Intent(context,MainActivity::class.java).setData(Uri.parse(if(url.startsWith("http"))url else "https://redsystems.ddns.net$url")).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val custom=RemoteViews(context.packageName,R.layout.notification_redzone);custom.setTextViewText(R.id.notification_category,d.optString("label","REDZONE").uppercase());custom.setTextViewText(R.id.notification_title,d.optString("title","REDZONE"));custom.setTextViewText(R.id.notification_body,d.optString("body","Você tem uma nova missão."));custom.setInt(R.id.notification_root,"setBackgroundColor",runCatching{Color.parseColor(d.optString("bg","#111319"))}.getOrDefault(Color.rgb(17,19,25)));custom.setTextColor(R.id.notification_category,runCatching{Color.parseColor(d.optString("accent","#ff3b48"))}.getOrDefault(Color.RED))
+        val n=NotificationCompat.Builder(context,"redzone_$category").setSmallIcon(R.mipmap.ic_launcher).setContentTitle(d.optString("title","REDZONE")).setContentText(d.optString("body")).setCustomContentView(custom).setCustomBigContentView(custom).setStyle(NotificationCompat.DecoratedCustomViewStyle()).setContentIntent(content).setAutoCancel(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_HIGH).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setColorized(true).setColor(runCatching{Color.parseColor(d.optString("accent","#ff3b48"))}.getOrDefault(Color.RED)).build()
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(tag,tag.hashCode(),n)
+    }
+}
+
+object NativeReminderScheduler {
+    private const val PREFS="redzone_reminders";private const val DATA="items"
+    fun sync(context:Context,raw:String){val arr=runCatching{JSONArray(raw)}.getOrNull()?:return;cancelAll(context);context.getSharedPreferences(PREFS,Context.MODE_PRIVATE).edit().putString(DATA,raw).apply();schedule(context,arr)}
+    fun rescheduleAll(context:Context){val raw=context.getSharedPreferences(PREFS,Context.MODE_PRIVATE).getString(DATA,"[]")?:"[]";runCatching{JSONArray(raw)}.getOrNull()?.let{schedule(context,it)}}
+    private fun schedule(context:Context,arr:JSONArray){val m=context.getSystemService(Context.ALARM_SERVICE) as AlarmManager;for(i in 0 until arr.length()){val d=arr.optJSONObject(i)?:continue;val at=d.optLong("at");if(at<=System.currentTimeMillis())continue;val p=pending(context,d);if(Build.VERSION.SDK_INT>=31&&m.canScheduleExactAlarms())m.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,p)else m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,p)}}
+    private fun pending(context:Context,d:JSONObject)=PendingIntent.getBroadcast(context,d.optString("id").hashCode(),Intent(context,ReminderReceiver::class.java).putExtra("notification",d.toString()),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun cancelAll(context:Context){val m=context.getSystemService(Context.ALARM_SERVICE) as AlarmManager;val raw=context.getSharedPreferences(PREFS,Context.MODE_PRIVATE).getString(DATA,"[]")?:"[]";val arr=runCatching{JSONArray(raw)}.getOrNull()?:return;for(i in 0 until arr.length())arr.optJSONObject(i)?.let{m.cancel(pending(context,it))}}
+}
+class ReminderReceiver:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){intent.getStringExtra("notification")?.let{NativeNotifications.show(context,it)}}}
