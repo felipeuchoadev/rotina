@@ -871,7 +871,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v179';
+const APP_BUILD = 'redzone-v180';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -3156,14 +3156,20 @@ async function garantirSemanaAlimAtual(avisar=false){
     if(feitos.length&&feitos[0]<wk){S.alimHist.ref=weekStartISO(new Date(feitos[0]+'T12:00:00'));return finalizarSemanaAlimDados(S.alimHist.ref,true)}
     S.alimHist.ref=wk; await save('alim:hist'); return false;
   }
-  if(S.alimHist.ref===wk) return false;
+  if(S.alimHist.ref===wk){
+    // Alimentação é diário real, não cardápio: remove sobras de versões antigas
+    // que eram copiadas como planejamento sem nunca terem sido consumidas.
+    let limpou=false;DIAS.forEach(d=>{const lista=Array.isArray(S.alimSemana[d])?S.alimSemana[d]:[];const reais=lista.filter(r=>typeof r?.done==='string'&&r.done>=wk&&r.done<dataMaisDias(wk,7));if(reais.length!==lista.length){S.alimSemana[d]=reais;limpou=true}});
+    if(limpou)await save('alim:semana');
+    return limpou;
+  }
   return finalizarSemanaAlimDados(S.alimHist.ref,true);
 }
 function checarSemanaAlim(){ alimPrecisaFechar=false; }
 function fecharSemanaAlim(){
   const ref=S.alimHist?.ref||weekStartISO(brasiliaNow()), a=analiseAlimPeriodo(ref);
   openSheet(`<h3>Fechar a semana</h3>
-    <p class="small muted">Vou guardar a análise dessa semana e <b>zerar somente as marcações</b>. Suas refeições cadastradas continuam prontas para a próxima semana.</p>
+    <p class="small muted">Vou guardar a análise e as mídias desta semana. A próxima semana começará vazia para você registrar novamente apenas o que comer.</p>
     <div class="card"><p style="margin:0">Semana: <b>${a.total}</b> refeições · <b style="color:var(--ok)">${a.pctBom}%</b> saudáveis · <b style="color:var(--accent2)">${a.pctRuim}%</b> ruins</p></div>
     <button class="btn" id="fsConfirm">Fechar semana e começar nova</button>`);
   $('#fsConfirm').onclick=async()=>{
@@ -3179,7 +3185,7 @@ function renderAlimentacao(){
   checarSemanaAlim();
   $('#scr-alimentacao').innerHTML=`
     ${topbar('ALIMENTAÇÃO')}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px;gap:12px"><h2 class="section-title" style="margin:0">Refeições da semana</h2><span class="small muted" style="text-align:right">Fechamento automático</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px;gap:12px"><h2 class="section-title" style="margin:0">Refeições registradas</h2><span class="small muted" style="text-align:right">Histórico semanal automático</span></div>
     <div class="days" id="alimDays">${DIAS.map(d=>dayChip(d,alimDiaSel)).join('')}</div>
     <div id="alimDia"></div>
 
@@ -3246,8 +3252,8 @@ function renderAlimHistGrafico(){
 function renderAlimDia(){
   const edit=S.config.editMode;
   const d=alimDiaSel; const list=S.alimSemana[d]||[];
-  let h=`<div class="card"><div class="h">${DIAS_NOME[d]} <button class="btn sm" id="addRefeicao">＋ refeição</button></div>`;
-  if(!list.length) h+=`<p class="muted small">Sem refeições. Adicione, por exemplo, café da manhã ou almoço.</p>`;
+  let h=`<div class="card"><div class="h">${DIAS_NOME[d]} <button class="btn sm" id="addRefeicao">＋ registrar refeição</button></div>`;
+  if(!list.length) h+=`<p class="muted small">Nenhuma refeição registrada neste dia. Adicione somente depois de comer.</p>`;
   list.forEach(r=>{
     const done = r.done===todayISO();
     const q = qualidadeAuto(r);
@@ -3256,14 +3262,13 @@ function renderAlimDia(){
       : (mem ? `<div class="rec-cell" data-vermem="${mem.id}" style="width:46px;height:46px;flex:0 0 46px;aspect-ratio:auto">${mem.midiaTipo==='video'?`<video src="${mem.url}" muted></video>`:`<img src="${mem.url}">`}</div>`
              : `<button class="btn sm ghost" data-fotoref="${r.id}" style="padding:8px 11px">📷</button>`);
     h+=`<div class="rowitem ${done?'done':''}">
-      <div class="chk" data-toggleref="${r.id}">${done?'✓':''}</div>
+      <div class="chk" aria-label="Refeição registrada">✓</div>
       <div class="txt"><div class="t">${esc(r.nome)}</div><div class="s">${q?`<span class="chip ${q}">${q}</span> `:''}${esc(r.desc||'')}</div></div>
       ${dir}
     </div>`;
   });
   h+=`</div>`;
   $('#alimDia').innerHTML=h;
-  $$('#alimDia [data-toggleref]').forEach(b=>b.onclick=()=>{ if(!podeExecutarDia(d)) return; const r=S.alimSemana[d].find(x=>x.id===b.dataset.toggleref); r.done = r.done===todayISO()?null:todayISO(); save('alim:semana'); renderAlimDia(); renderAlimAnalise(); });
   $$('#alimDia [data-vermem]').forEach(b=>b.onclick=()=>verRecordacao(b.dataset.vermem));
   $$('#alimDia [data-fotoref]').forEach(b=>b.onclick=async()=>{
     if(!podeExecutarDia(d)) return;
@@ -3300,14 +3305,14 @@ function editRefeicaoSheet(d, id){
   const ta=$('#refDesc'); autoGrow(ta); ta.oninput=()=>autoGrow(ta);
   $('#refSave').onclick=()=>{ const nome=$('#refNome').value.trim(); if(!nome) return toast('Nome da refeição?');
     const desc=$('#refDesc').value.trim();
-    if(id){ r.nome=nome; r.desc=desc; } else S.alimSemana[d].push({id:uid(),nome,desc,done:null});
+    if(id){ r.nome=nome; r.desc=desc; } else S.alimSemana[d].push({id:uid(),nome,desc,done:todayISO(),updatedAt:Date.now()});
     save('alim:semana'); closeSheet(); renderAlimDia(); renderAlimAnalise(); };
 }
 function renderAlimAnalise(){
   let bom=0,ruim=0,neutro=0,total=0;
   DIAS.forEach(d=>(S.alimSemana[d]||[]).forEach(r=>{ total++; const q=qualidadeAuto(r); if(q==='bom')bom++; else if(q==='ruim')ruim++; else neutro++; }));
   let msg;
-  if(total===0) msg='Cadastre suas refeições da semana pra eu analisar.';
+  if(total===0) msg='Registre o que você realmente comer e eu farei a análise da semana.';
   else {
     const pctRuim=Math.round(ruim/total*100), pctBom=Math.round(bom/total*100);
     const dias7=[]; for(let i=0;i<7;i++){ const dt=new Date(); dt.setDate(dt.getDate()-i); dias7.push(S.agua[dt.toISOString().slice(0,10)]||0); }
