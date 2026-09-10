@@ -633,15 +633,15 @@ body.th-shake{animation:thshake .55s;}
    RESPONSIVO
 ============================================================ */
 input::placeholder,textarea::placeholder{color:var(--text-dim)!important;opacity:.48!important}
-/* Celular: gaveta lateral direita, aberta pelo botão no topo. */
+/* Celular: gaveta lateral esquerda, aberta pelo botão destacado no topo. */
 @media (max-width:899px){
   #app{padding-bottom:32px}
-  .nav{top:0;left:auto;right:0;bottom:0;width:min(290px,84vw);max-width:84vw;height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));transform:translateX(106%)!important;border:0;border-left:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 12%,var(--bg)),var(--bg2));box-shadow:none;overflow-y:auto;overflow-x:hidden}
-  .nav.open{transform:translateX(0)!important;box-shadow:-8px 0 40px rgba(0,0,0,.5)}
+  .nav{top:0;left:0;right:auto;bottom:0;width:min(310px,88vw);max-width:88vw;height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));transform:translateX(-106%)!important;border:0;border-right:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 12%,var(--bg)),var(--bg2));box-shadow:none;overflow-y:auto;overflow-x:hidden}
+  .nav.open{transform:translateX(0)!important;box-shadow:8px 0 40px rgba(0,0,0,.5)}
   .nav::-webkit-scrollbar{display:none;width:0;height:0}
   .nav-inner{width:100%;height:auto;padding:0 12px;display:flex;flex-direction:column;gap:4px;align-items:stretch}
   .nav-inner::before{display:block}.nav button{width:100%;height:auto;flex-direction:row;justify-content:flex-start;gap:13px;padding:13px 12px;font-size:15px;line-height:1.2;text-align:left;border-radius:12px}.nav button svg{width:24px;height:24px}.nav button .nav-label{display:block;width:auto;text-align:left}
-  .navbd{display:none}.navbd.show{display:block}.hamb{display:inline-flex!important}#toast{bottom:22px}
+  .navbd{display:none}.navbd.show{display:block}.hamb{display:inline-flex!important;width:48px;height:48px;flex-basis:48px;border-radius:14px;font-size:25px;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 5px 18px rgba(0,0,0,.24)}#toast{bottom:22px}
 }
 @media(max-width:370px){.nav-inner{gap:2px}.nav button{font-size:14px;padding:12px 10px}.nav button svg{width:22px;height:22px}}
 /* CELULAR estreito: dá respiro pros números do Início (não colar um no outro) */
@@ -870,7 +870,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v175';
+const APP_BUILD = 'redzone-v176';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -1567,7 +1567,7 @@ function ativarGestoMenu(){
   const terminar=(e,cancelado=false)=>{if(!gesto||e.pointerId!==gesto.id)return;const dx=e.clientX-gesto.x,dy=e.clientY-gesto.y,abrir=!cancelado&&gesto.arrastando&&dx>=70&&Math.abs(dx)>Math.abs(dy)*1.15;gesto=null;if(abrir)openDrawer();else closeDrawer();};
   document.addEventListener('pointerup',e=>terminar(e),true);document.addEventListener('pointercancel',e=>terminar(e,true),true);
 }
-// A gaveta fica à direita; sua abertura é feita pelo botão no topo.
+// A gaveta fica à esquerda; sua abertura é feita pelo botão destacado no topo.
 window.openDrawer=openDrawer; window.closeDrawer=closeDrawer;
 let _navStack=[];   // histórico de abas pra seta de voltar
 function goBack(){ if(_navStack.length){ go(_navStack.pop(), true); } else { go('inicio', true); } }
@@ -1732,10 +1732,11 @@ function renderInicio(){
     <div class="home-top">
       <div class="home-topline">
         <div style="display:flex;align-items:center;gap:11px">
+          <button class="hamb" onclick="openDrawer()" aria-label="Abrir menu">☰</button>
           ${backBtnHTML()}
           <img src="redzone-wordmark.png" alt="REDZONE" class="wordmark-img" style="height:26px;width:auto;display:block">
         </div>
-        <div style="display:flex;align-items:center;gap:8px">${homeClockHTML()}<button class="hamb" onclick="openDrawer()" aria-label="Abrir menu">☰</button></div>
+        ${homeClockHTML()}
       </div>
       <div class="herocard">
         <div class="ring" data-view-own-photo role="button" tabindex="0" aria-label="Ver foto de perfil" style="cursor:zoom-in;background:conic-gradient(var(--accent) 0deg ${deg}deg, rgba(255,255,255,.08) ${deg}deg 360deg)">
@@ -2114,7 +2115,7 @@ function resumoDetalheSheet(tipo){
 
 /* ---------- helper de topo neutro ---------- */
 function backBtnHTML(){ return _navStack.length ? `<button class="hamb backbtn" onclick="goBack()" aria-label="Voltar">‹</button>` : ''; }
-function topbar(title){ return `<div class="topbar"><div style="display:flex;align-items:center;gap:10px">${backBtnHTML()}<div class="brand">${title}</div></div><div style="display:flex;align-items:center;gap:7px"><button class="icobtn" onclick="abrirHistorico('${title}')" aria-label="Histórico desta área" title="Histórico">${svgIcon('i-history')}</button>${homeClockHTML()}<button class="hamb" onclick="openDrawer()" aria-label="Abrir menu">☰</button></div></div>`; }
+function topbar(title){ return `<div class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="hamb" onclick="openDrawer()" aria-label="Abrir menu">☰</button>${backBtnHTML()}<div class="brand">${title}</div></div><div style="display:flex;align-items:center;gap:7px"><button class="icobtn" onclick="abrirHistorico('${title}')" aria-label="Histórico desta área" title="Histórico">${svgIcon('i-history')}</button>${homeClockHTML()}</div></div>`; }
 const HIST_KEYS={TREINOS:['treino:tpl','treino:weeks','treino:logs','treino:recordes'],ESTUDOS:['estudo:materias','estudo:semana','estudo:logs'],ALIMENTAÇÃO:['alim:semana','alim:pesos','alim:agua','alim:hist'],ROTINA:['rotina','rotina:hist','rotina:plano','rotina:dias'],MEMÓRIAS:['recordacoes'],PERFIL:['perfil:dados','config']};
 const HIST_LABEL={'treino:tpl':'Plano de treino','treino:weeks':'Semanas de treino','treino:logs':'Treinos realizados','treino:recordes':'Evolução dos recordes','estudo:materias':'Matérias e conteúdos','estudo:semana':'Plano de estudos','estudo:logs':'Sessões de estudo','alim:semana':'Refeições registradas','alim:pesos':'Evolução do peso','alim:agua':'Consumo de água','alim:hist':'Semanas alimentares','rotina':'Hábitos','rotina:hist':'Rotina realizada','rotina:plano':'Plano de rotina','rotina:dias':'Atividades da rotina','recordacoes':'Fotos e vídeos registrados','perfil:dados':'Dados pessoais','config':'Preferências do aplicativo'};
 function detalhesHistorico(chave,v){
@@ -4703,6 +4704,7 @@ function renderPerfilConfig(){
     <div class="card">
       <div class="h">Notificações & Modo Try Hard</div>
       <label class="rowitem"><input type="checkbox" id="cfNotif" ${c.notif?'checked':''} style="width:24px;height:24px"><div class="txt"><div class="t">Permitir notificações</div><div class="s">Lembretes no horário dos hábitos.</div></div></label>
+      <div class="rowitem"><div style="font-size:24px">🛰️</div><div class="txt"><div class="t">Cobertura automática completa</div><div class="s">Alarmes, rotina, plano diário, treino, estudos, refeições, água, contas, datas importantes, mensagens, interações sociais e perda de XP/patente.</div></div></div>
       <label class="rowitem"><input type="checkbox" id="cfTry" ${c.tryHard?'checked':''} style="width:24px;height:24px"><div class="txt"><div class="t">Modo Try Hard 🔥</div><div class="s">Aqui o bicho pega: o app floda notificação e alarme SEM PARAR até você cumprir. Desligado, ele ainda cobra — só que na metade da intensidade.</div></div></label>
       <div class="rowitem" id="cfSomNotif" style="cursor:pointer"><div class="txt"><div class="t">🔔 Sons das notificações</div><div class="s">Escolha sons diferentes para mensagens, lembretes, interações e avisos.</div></div><span class="muted" style="font-size:20px">›</span></div>
       <div class="rowitem" id="cfTryOpts" style="cursor:pointer"><div class="txt"><div class="t">⚙️ Opções do Try Hard</div><div class="s">Sirene do alarme, vibração e intervalo das cobranças.</div></div><span class="muted" style="font-size:20px">›</span></div>

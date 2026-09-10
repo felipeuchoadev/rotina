@@ -115,7 +115,63 @@ export async function rodarAgenda() {
   }
   return { enviados };
 }
-export async function rodarPenalidadesXp(){const usuarios=await prisma.usuario.findMany({where:{isAdmin:false,bloqueado:false},select:{id:true}});for(const u of usuarios)await aplicarPenalidadesInatividade(u.id);return{usuarios:usuarios.length};}
+export async function rodarPenalidadesXp(){
+  const usuarios=await prisma.usuario.findMany({where:{isAdmin:false,bloqueado:false},select:{id:true,xp:true}});
+  let penalizados=0;
+  for(const u of usuarios){
+    const novo=await aplicarPenalidadesInatividade(u.id),perda=Math.max(0,Number(u.xp||0)-Number(novo||0));
+    if(!perda)continue;penalizados++;
+    const config=(await prisma.userState.findUnique({where:{usuarioId_chave:{usuarioId:u.id,chave:'config'}},select:{valor:true}}).catch(()=>null))?.valor||{};
+    const body=`Você perdeu ${perda} XP por inatividade. Registre suas atividades de hoje para proteger sua patente.`;
+    const notificacao=await prisma.notificacao.create({data:{usuarioId:u.id,tipo:'aviso',texto:`📉 ${body}`}}).catch(()=>null);
+    if(notificacao)emitToUser(u.id,'notif:nova',notificacao);
+    if(config?.notif===true)await enviarPush(u.id,{title:'REDZONE — Patente',body,tag:`xp-inatividade-${isoDe(brasiliaAgora())}-${u.id}`,url:'/rotina/#tab=inicio',requireInteraction:true});
+  }
+  return{usuarios:usuarios.length,penalizados};
+}
+
+const CHAVE_DIA=['dom','seg','ter','qua','qui','sex','sab'];
+function emJanela(agora,hora,minuto=0,janela=5){const atual=agora.getHours()*60+agora.getMinutes(),alvo=hora*60+minuto;return atual>=alvo&&atual<=alvo+janela;}
+function lista(v){return Array.isArray(v)?v:[];}
+function semanaTreinoAtual(semanas,iso){return lista(semanas).find(w=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(w?.startISO||'')))return false;const fim=somarDias(new Date(`${w.startISO}T00:00:00`),6);return w.startISO<=iso&&iso<=isoDe(fim);});}
+async function avisoCompleto(usuarioId,{title,body,tag,url,requireInteraction=false}){
+  if(await jaEnviado(tag))return false;
+  const notificacao=await prisma.notificacao.create({data:{usuarioId,tipo:'aviso',texto:body}}).catch(()=>null);
+  if(notificacao)emitToUser(usuarioId,'notif:nova',notificacao);
+  await enviarPush(usuarioId,{title,body,tag,url,requireInteraction});await marcarEnviado(tag);return true;
+}
+
+// Resumos inteligentes cobrem áreas que não têm um horário próprio cadastrado.
+// São poucos horários fixos, sempre deduplicados, para informar sem virar spam.
+export async function rodarLembretesDiarios(){
+  const agora=brasiliaAgora(),iso=isoDe(agora),dia=CHAVE_DIA[agora.getDay()];
+  if(![emJanela(agora,7),emJanela(agora,13),emJanela(agora,20),emJanela(agora,21,30)].some(Boolean))return{enviados:0};
+  const chaves=['config','treino:tpl','treino:weeks','treino:logs','estudo:semana','estudo:materias','estudo:logs','alim:semana','alim:agua','rotina:dias'];
+  const estados=await prisma.userState.findMany({where:{chave:{in:chaves},usuario:{isAdmin:false,bloqueado:false}}}).catch(()=>[]),porUsuario=new Map();
+  for(const row of estados){const x=porUsuario.get(row.usuarioId)||{};x[row.chave]=row.valor;porUsuario.set(row.usuarioId,x);}
+  let enviados=0;
+  for(const [usuarioId,e] of porUsuario){
+    if(e.config?.notif!==true)continue;
+    const semana=semanaTreinoAtual(e['treino:weeks'],iso),planoTreino=semana?.template||e['treino:tpl']||{},treinos=lista(planoTreino[dia]);
+    const estudosIds=lista(e['estudo:semana']?.[dia]),materias=lista(e['estudo:materias']),estudos=estudosIds.map(id=>materias.find(m=>String(m?.id)===String(id))?.nome).filter(Boolean);
+    const refeicoes=lista(e['alim:semana']?.[dia]),rotinas=lista(e['rotina:dias']?.[iso]),agua=Number(e['alim:agua']?.[iso]||0);
+    const treinoFeito=!!semana?.exec?.[dia]?.done,estudoFeito=lista(e['estudo:logs']).some(x=>x?.dateISO===iso),refeicoesFeitas=refeicoes.filter(x=>x?.done===iso).length,rotinasPendentes=rotinas.filter(x=>!x?.done).length;
+    if(emJanela(agora,7)){
+      const partes=[];if(treinos.length)partes.push(`${treinos.length} treino(s)`);if(estudos.length)partes.push(`${estudos.length} matéria(s)`);if(refeicoes.length)partes.push(`${refeicoes.length} refeição(ões)`);if(rotinas.length)partes.push(`${rotinas.length} tarefa(s)`);
+      if(partes.length&&await avisoCompleto(usuarioId,{title:'REDZONE — Seu plano de hoje',body:`Missão de hoje: ${partes.join(', ')}. Abra o app e avance.`,tag:`plano:${iso}:${usuarioId}`,url:'/rotina/#tab=inicio'}))enviados++;
+    }
+    if(emJanela(agora,13)&&agua<1000&&await avisoCompleto(usuarioId,{title:'REDZONE — Água',body:`Você registrou ${agua} ml hoje. Hidrate-se e atualize sua meta.`,tag:`agua-meio-dia:${iso}:${usuarioId}`,url:'/rotina/#tab=alimentacao'}))enviados++;
+    if(emJanela(agora,20)){
+      const pend=[];if(treinos.length&&!treinoFeito)pend.push('treino');if(estudos.length&&!estudoFeito)pend.push('estudo');if(refeicoes.length&&refeicoesFeitas<refeicoes.length)pend.push(`${refeicoes.length-refeicoesFeitas} refeição(ões)`);if(rotinasPendentes)pend.push(`${rotinasPendentes} tarefa(s)`);
+      if(pend.length&&await avisoCompleto(usuarioId,{title:'REDZONE — Pendências de hoje',body:`Ainda falta: ${pend.join(', ')}. Termine o que for possível.`,tag:`pendencias:${iso}:${usuarioId}`,url:'/rotina/#tab=inicio'}))enviados++;
+    }
+    if(emJanela(agora,21,30)){
+      const teveAtividade=treinoFeito||estudoFeito||refeicoesFeitas>0||rotinas.some(x=>x?.done)||agua>0;
+      if(!teveAtividade&&await avisoCompleto(usuarioId,{title:'REDZONE — Proteja sua patente',body:'Nenhuma atividade foi registrada hoje. Ainda dá tempo de agir e evitar a perda de XP.',tag:`proteger-xp:${iso}:${usuarioId}`,url:'/rotina/#tab=inicio',requireInteraction:true}))enviados++;
+    }
+  }
+  return{enviados};
+}
 
 // Lembretes da rotina são calculados no servidor: continuam chegando quando a
 // página/PWA está fechada. O KV torna cada disparo idempotente por tarefa e slot.
@@ -192,6 +248,7 @@ export function iniciarAgenda() {
   const tick=()=>Promise.all([
     rodarLembretesRotina().catch(e=>console.error('lembretes rotina:',e)),
     rodarLembretesFinanceiros().catch(e=>console.error('lembretes financeiros:',e)),
+    rodarLembretesDiarios().catch(e=>console.error('lembretes diários:',e)),
     rodarAlarmes().catch(e=>console.error('alarmes:',e)),
   ]);
   setTimeout(tick,3000);setInterval(tick,30000);
