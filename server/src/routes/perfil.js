@@ -20,7 +20,7 @@ const editSchema = z.object({
   alturaCm: z.number().int().min(50).max(260).optional(),
   fotoUrl: z.string().nullable().optional(),
   tema: z.string().max(30).optional(),
-  xp: z.number().int().min(0).optional(),        // XP auto-reportado (ranking)
+  xp: z.number().int().optional(),               // legado; descartado pelo servidor
   metaAgua: z.number().int().min(500).max(8000).optional(),
   privado: z.boolean().optional(),
   senhaConfirmacao: z.string().optional(),

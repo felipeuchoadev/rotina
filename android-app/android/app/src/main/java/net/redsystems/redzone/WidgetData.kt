@@ -25,6 +25,8 @@ object WidgetData {
         manager.updateAppWidget(ComponentName(context, MissionWidget::class.java), mission(context))
         manager.updateAppWidget(ComponentName(context, QuickActionsWidget::class.java), actions(context))
         manager.updateAppWidget(ComponentName(context, WaterWidget::class.java), water(context))
+        manager.updateAppWidget(ComponentName(context, ChecklistWidget::class.java), checklist(context))
+        manager.updateAppWidget(ComponentName(context, RankWidget::class.java), rank(context))
     }
 
     private fun data(context: Context) = runCatching {
@@ -59,5 +61,14 @@ object WidgetData {
         val current=d.optInt("water")
         val goal=d.optInt("waterGoal",2500).coerceAtLeast(1)
         v.setTextViewText(R.id.widget_water_value,"$current / $goal ml");v.setProgressBar(R.id.widget_water_progress,100,(current*100/goal).coerceIn(0,100),false);v.setTextViewText(R.id.widget_xp,"${d.optString("rank","Recruta")} · ${d.optInt("xp",0)} XP");v.setTextColor(R.id.widget_xp,color(d,"accent2","#ff515d"));v.setOnClickPendingIntent(R.id.widget_root,open(context,"alimentacao",300));return v
+    }
+    private fun checklist(context: Context): RemoteViews {
+        val d=data(context);val v=RemoteViews(context.packageName,R.layout.widget_checklist);style(v,d,R.id.widget_root)
+        fun line(done:String,total:String,label:String)=if(d.optInt(total)>0)"${d.optInt(done)}/${d.optInt(total)} $label" else "— $label"
+        v.setTextViewText(R.id.widget_routine,line("routineDone","routineTotal","Rotina"));v.setTextViewText(R.id.widget_training,line("trainingDone","trainingTotal","Treino"));v.setTextViewText(R.id.widget_study,line("studyDone","studyTotal","Estudos"));v.setTextViewText(R.id.widget_meals,line("mealDone","mealTotal","Refeições"));v.setTextColor(R.id.widget_title,color(d,"accent2","#ff515d"));v.setOnClickPendingIntent(R.id.widget_root,open(context,"inicio",400));return v
+    }
+    private fun rank(context: Context): RemoteViews {
+        val d=data(context);val v=RemoteViews(context.packageName,R.layout.widget_rank);style(v,d,R.id.widget_root)
+        v.setTextViewText(R.id.widget_rank_icon,d.optString("rankIcon","▲"));v.setTextViewText(R.id.widget_rank_name,d.optString("rank","Recruta").uppercase());v.setTextViewText(R.id.widget_rank_xp,"${d.optInt("xp",0)} XP");v.setTextColor(R.id.widget_rank_name,color(d,"accent2","#ff515d"));v.setOnClickPendingIntent(R.id.widget_root,open(context,"perfil",500));return v
     }
 }

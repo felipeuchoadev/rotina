@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun pinWidget(type: String) {
             runOnUiThread {
                 if (Build.VERSION.SDK_INT < 26) { Toast.makeText(this@MainActivity, "Pressione a tela inicial e abra Widgets > REDZONE", Toast.LENGTH_LONG).show(); return@runOnUiThread }
-                val provider = when(type) { "actions" -> QuickActionsWidget::class.java; "water" -> WaterWidget::class.java; else -> MissionWidget::class.java }
+                val provider = when(type) { "actions" -> QuickActionsWidget::class.java; "water" -> WaterWidget::class.java; "checklist" -> ChecklistWidget::class.java; "rank" -> RankWidget::class.java; else -> MissionWidget::class.java }
                 val manager=getSystemService(APPWIDGET_SERVICE) as AppWidgetManager
                 val component=ComponentName(this@MainActivity,provider)
                 if(!manager.isRequestPinAppWidgetSupported){Toast.makeText(this@MainActivity,"Seu iniciador usa o menu Widgets. Procure por REDZONE.",Toast.LENGTH_LONG).show();return@runOnUiThread}

@@ -122,10 +122,10 @@ export async function rodarPenalidadesXp(){
     const novo=await aplicarPenalidadesInatividade(u.id),perda=Math.max(0,Number(u.xp||0)-Number(novo||0));
     if(!perda)continue;penalizados++;
     const config=(await prisma.userState.findUnique({where:{usuarioId_chave:{usuarioId:u.id,chave:'config'}},select:{valor:true}}).catch(()=>null))?.valor||{};
-    const body=`Você perdeu ${perda} XP por inatividade. Registre suas atividades de hoje para proteger sua patente.`;
+    const body=`Fechamento severo: você perdeu ${perda} XP pelas pendências de ontem e pela redução dos ganhos do dia. Para receber 100%, conclua tudo o que estiver planejado hoje.`;
     const notificacao=await prisma.notificacao.create({data:{usuarioId:u.id,tipo:'aviso',texto:`📉 ${body}`}}).catch(()=>null);
     if(notificacao)emitToUser(u.id,'notif:nova',notificacao);
-    if(config?.notif===true)await enviarPush(u.id,{title:'REDZONE — Patente',body,tag:`xp-inatividade-${isoDe(brasiliaAgora())}-${u.id}`,url:'/rotina/#tab=inicio',requireInteraction:true});
+    if(config?.notif===true)await enviarPush(u.id,{title:'REDZONE — Fechamento de XP',body,tag:`xp-fechamento-${isoDe(brasiliaAgora())}-${u.id}`,url:'/rotina/#tab=inicio',requireInteraction:true});
   }
   return{usuarios:usuarios.length,penalizados};
 }

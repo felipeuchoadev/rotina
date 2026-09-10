@@ -7,4 +7,6 @@
     <string name="widget_mission_description">Missão diária, patente e progresso REDZONE</string>
     <string name="widget_actions_description">Atalhos para as principais áreas do REDZONE</string>
     <string name="widget_water_description">Água diária, patente e XP</string>
+    <string name="widget_checklist_description">Checklist completo de hoje</string>
+    <string name="widget_rank_description">Patente e saldo de XP</string>
 </resources>

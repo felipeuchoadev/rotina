@@ -160,7 +160,7 @@ stateRouter.put('/:chave', async (req, res) => {
   if(!atual||JSON.stringify(atual.valor)!==JSON.stringify(valor)){
     await prisma.stateHistory.create({data:{usuarioId:req.userId,chave:req.params.chave,valor}}).catch(()=>{});
   }
-  const xpAtual=['treino:logs','estudo:logs','alim:agua','rotina:dias'].includes(req.params.chave) ? await recalcularXp(req.userId,req.params.chave,atual?.valor,valor) : null;
+  const xpAtual=['treino:logs','treino:weeks','estudo:logs','alim:agua','alim:semana','rotina:dias'].includes(req.params.chave) ? await recalcularXp(req.userId,req.params.chave,atual?.valor,valor) : null;
   // sync ao vivo: avisa os OUTROS aparelhos do mesmo usuário (src = quem escreveu, pra não ecoar nele)
   emitToUser(req.userId, 'state:changed', { chave: req.params.chave, valor, versao:Number(versaoRecebida), src: req.body?.clientId || null });
   res.json({ ok: true, valor, versao:Number(versaoRecebida), ...(xpAtual!==null?{xp:xpAtual}:{}) });
@@ -171,7 +171,7 @@ stateRouter.delete('/:chave', async (req, res) => {
   const anterior=await prisma.userState.findUnique({where:{usuarioId_chave:{usuarioId:req.userId,chave:req.params.chave}}});
   await prisma.userState.deleteMany({ where: { usuarioId: req.userId, chave: req.params.chave } });
   if(anterior)await prisma.stateHistory.create({data:{usuarioId:req.userId,chave:req.params.chave,valor:null}}).catch(()=>{});
-  if (['treino:logs', 'estudo:logs', 'alim:agua', 'rotina:dias'].includes(req.params.chave)) await recalcularXp(req.userId,req.params.chave,anterior?.valor,null);
+  if (['treino:logs','treino:weeks','estudo:logs','alim:agua','alim:semana','rotina:dias'].includes(req.params.chave)) await recalcularXp(req.userId,req.params.chave,anterior?.valor,null);
   emitToUser(req.userId, 'state:changed', { chave: req.params.chave, valor: null, src: req.query.src || null });
   res.status(204).end();
 });

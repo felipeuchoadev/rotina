@@ -5,35 +5,64 @@ import { rankOf } from './xp.js';
 const hash=v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0,24);
 const arr=v=>Array.isArray(v)?v:[];
 const minutos=v=>{const ms=Number(v);return Number.isFinite(ms)&&ms>=60000&&ms<=86400000?Math.floor(ms/60000):0;};
+const gravarUmaVez=(usuarioId,e)=>prisma.xpLancamento.upsert({where:{usuarioId_eventoId:{usuarioId,eventoId:e.eventoId}},update:{},create:{usuarioId,...e}});
 
 export async function garantirExtratoXp(usuarioId){
   if(await prisma.xpLancamento.findFirst({where:{usuarioId},select:{id:true}}))return;
   const u=await prisma.usuario.findUnique({where:{id:usuarioId},select:{xp:true}});if(!u)return;
-  await prisma.xpLancamento.create({data:{usuarioId,eventoId:'saldo-inicial-v1',tipo:'ajustes',descricao:'Saldo preservado antes do extrato fiel',pontos:u.xp}}).catch(e=>{if(e?.code!=='P2002')throw e;});
+  await gravarUmaVez(usuarioId,{eventoId:'saldo-inicial-v1',tipo:'ajustes',descricao:'Saldo preservado antes do extrato fiel',pontos:u.xp});
 }
 
 const isoBrasilia=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 const diaAnterior=iso=>{const d=new Date(`${iso}T12:00:00-03:00`);d.setDate(d.getDate()-1);return isoBrasilia(d)};
 const diaSeguinte=iso=>{const d=new Date(`${iso}T12:00:00-03:00`);d.setDate(d.getDate()+1);return isoBrasilia(d)};
-export function penalidadeInatividadePorPatente(xp){return ({recruta:70,soldado:100,cabo:150,'3sgt':250})[rankOf(Math.max(0,Number(xp)||0)).id]||70;}
+export function penalidadeInatividadePorPatente(xp){return ({bizonho:70,recruta:70,soldado:100,cabo:150,'3sgt':250})[rankOf(Number(xp)||0).id]||70;}
+
+const DIAS=['seg','ter','qua','qui','sex','sab','dom'];
+const isoDeDia=(inicio,indice)=>{const d=new Date(`${inicio}T12:00:00Z`);d.setUTCDate(d.getUTCDate()+indice);return d.toISOString().slice(0,10)};
+const feitoNaData=(item,iso)=>item?.done===true||item?.done===iso||item?.concluidoEm===iso;
+
+// Fotografia pura das obrigações do dia. Cada item planejado conta separadamente;
+// nada é inventado quando o usuário não planejou uma categoria.
+export function avaliarDiaPlanejado(estados={},perfil={},iso){
+  const indice=(new Date(`${iso}T12:00:00Z`).getUTCDay()+6)%7,dia=DIAS[indice],itens=[];
+  const add=(tipo,id,peso,feito)=>itens.push({tipo,id:String(id),peso,feito:!!feito});
+  for(const x of arr(estados['rotina:dias']?.[iso]))add('rotina',x?.id||hash(x),10,feitoNaData(x,iso));
+  const semanas=arr(estados['treino:weeks']),semana=semanas.find(w=>DIAS.some((_,i)=>isoDeDia(w?.startISO,i)===iso));
+  const exercicios=arr((semana?.template||estados['treino:tpl']||{})[dia]);
+  for(const x of exercicios)add('treino',x?.id||hash(x),10,!!semana?.exec?.[dia]?.done);
+  const logsEstudo=arr(estados['estudo:logs']).filter(l=>l?.dateISO===iso);
+  for(const id of arr(estados['estudo:semana']?.[dia]))add('estudo',id,40,logsEstudo.some(l=>String(l?.materiaId)===String(id)||String(l?.materia)===String(id)));
+  for(const x of arr(estados['alim:semana']?.[dia]))add('alimentacao',x?.id||hash(x),10,x?.done===iso);
+  const meta=Math.max(250,Number(perfil?.metaAgua||2500));
+  if(meta)add('agua','meta',15,Number(estados['alim:agua']?.[iso]||0)>=meta);
+  const concluidos=itens.filter(x=>x.feito),pendentes=itens.filter(x=>!x.feito);
+  return{itens,concluidos,pendentes,total:itens.length,feitos:concluidos.length,penalidade:pendentes.reduce((s,x)=>s+x.peso,0)};
+}
 
 // Materializa cada dia sem ganho real em uma única linha imutável. A data de
 // início evita cobrar períodos anteriores à entrada pública desta regra.
 export async function aplicarPenalidadesInatividade(usuarioId,agora=new Date()){
   await garantirExtratoXp(usuarioId);
-  const usuario=await prisma.usuario.findUnique({where:{id:usuarioId},select:{xp:true,criadoEm:true,isAdmin:true,bloqueado:true}});
+  const usuario=await prisma.usuario.findUnique({where:{id:usuarioId},select:{xp:true,criadoEm:true,isAdmin:true,bloqueado:true,metaAgua:true}});
   if(!usuario||usuario.isAdmin||usuario.bloqueado)return Number(usuario?.xp||0);
-  const hoje=isoBrasilia(agora),ontem=diaAnterior(hoje),inicioRegra=new Date('2026-09-05T00:00:00-03:00');
+  const hoje=isoBrasilia(agora),ontem=diaAnterior(hoje),inicioRegra=new Date('2026-09-10T00:00:00-03:00');
   let dia=isoBrasilia(usuario.criadoEm>inicioRegra?usuario.criadoEm:inicioRegra);
-  const rows=await prisma.xpLancamento.findMany({where:{usuarioId,ocorridoEm:{gte:new Date(`${dia}T00:00:00-03:00`)}},select:{eventoId:true,pontos:true,ocorridoEm:true},orderBy:{ocorridoEm:'asc'}});
-  const ganhos=new Set(rows.filter(r=>r.pontos>0&&r.eventoId!=='saldo-inicial-v1').map(r=>isoBrasilia(r.ocorridoEm)));
-  const cobrados=new Set(rows.filter(r=>r.eventoId.startsWith('inatividade:')).map(r=>r.eventoId.slice(11)));
+  const [rows,stateRows]=await Promise.all([prisma.xpLancamento.findMany({where:{usuarioId,ocorridoEm:{gte:new Date(`${dia}T00:00:00-03:00`)}},select:{eventoId:true,pontos:true,ocorridoEm:true},orderBy:{ocorridoEm:'asc'}}),prisma.userState.findMany({where:{usuarioId},select:{chave:true,valor:true}})]);
+  const estados=Object.fromEntries(stateRows.map(r=>[r.chave,r.valor]));
+  const cobrados=new Set(rows.filter(r=>r.eventoId.startsWith('fechamento:')||r.eventoId.startsWith('inatividade:')).map(r=>r.eventoId.startsWith('fechamento:')?r.eventoId.split(':').slice(0,2).join(':'):`fechamento:${r.eventoId.slice(11)}`));
   let saldo=Number((await prisma.xpLancamento.aggregate({where:{usuarioId},_sum:{pontos:true}}))._sum.pontos||0);
   while(dia<=ontem){
-    if(!ganhos.has(dia)&&!cobrados.has(dia)&&saldo>0){const pontos=-Math.min(saldo,penalidadeInatividadePorPatente(saldo));await prisma.xpLancamento.create({data:{usuarioId,eventoId:`inatividade:${dia}`,tipo:'perdas',descricao:`Dia sem nenhuma atividade registrada (${dia.split('-').reverse().join('/')})`,pontos,ocorridoEm:new Date(`${dia}T23:59:59-03:00`)}}).catch(e=>{if(e?.code!=='P2002')throw e;});saldo+=pontos;}
+    const chave=`fechamento:${dia}`;
+    if(!cobrados.has(chave)){
+      const avaliacao=avaliarDiaPlanejado(estados,usuario,dia),ganhosDia=rows.filter(r=>r.pontos>0&&r.eventoId!=='saldo-inicial-v1'&&isoBrasilia(r.ocorridoEm)===dia).reduce((s,r)=>s+r.pontos,0);
+      const meia=avaliacao.pendentes.length?Math.floor(ganhosDia/2):0;
+      const perda=avaliacao.total?avaliacao.penalidade+meia:(!ganhosDia?penalidadeInatividadePorPatente(saldo):0);
+      if(perda>0){await gravarUmaVez(usuarioId,{eventoId:chave,tipo:'perdas',descricao:avaliacao.total?`Fechamento ${dia.split('-').reverse().join('/')}: ${avaliacao.pendentes.length}/${avaliacao.total} pendência(s); ganhos do dia reduzidos pela metade`:`Dia sem planejamento nem atividade (${dia.split('-').reverse().join('/')})`,pontos:-perda,ocorridoEm:new Date(`${dia}T23:59:59-03:00`)});saldo-=perda;}
+    }
     dia=diaSeguinte(dia);
   }
-  saldo=Math.max(0,Number((await prisma.xpLancamento.aggregate({where:{usuarioId},_sum:{pontos:true}}))._sum.pontos||0));if(saldo!==usuario.xp)await prisma.usuario.update({where:{id:usuarioId},data:{xp:saldo}});return saldo;
+  saldo=Number((await prisma.xpLancamento.aggregate({where:{usuarioId},_sum:{pontos:true}}))._sum.pontos||0);if(saldo!==usuario.xp)await prisma.usuario.update({where:{id:usuarioId},data:{xp:saldo}});return saldo;
 }
 
 function eventos(chave,anterior,atual,perfil){
@@ -48,6 +77,13 @@ function eventos(chave,anterior,atual,perfil){
   if(chave==='alim:agua'){
     const meta=Math.max(250,Number(perfil?.metaAgua||2500)),a=anterior&&typeof anterior==='object'?anterior:{},n=atual&&typeof atual==='object'?atual:{};for(const [dia,v] of Object.entries(n)){const antes=Number(a[dia])>=meta,depois=Number(v)>=meta;if(antes===depois)continue;out.push({eventoId:`agua:${dia}:${depois?'atingiu':'desfez'}:${Date.now()}`,tipo:'agua',descricao:`Meta de água ${depois?'atingida':'desfeita'}: ${Number(v).toLocaleString('pt-BR')} de ${meta.toLocaleString('pt-BR')} ml`,pontos:depois?15:-15,ocorridoEm:agora});}
   }
+  if(chave==='alim:semana'){
+    const a=anterior&&typeof anterior==='object'?anterior:{},n=atual&&typeof atual==='object'?atual:{};
+    for(const dia of DIAS){const velhas=new Map(arr(a[dia]).map(x=>[String(x?.id),x]));for(const x of arr(n[dia])){const v=velhas.get(String(x?.id)),antes=!!v?.done,depois=!!x?.done;if(antes===depois)continue;out.push({eventoId:`refeicao:${x.id}:${depois?'feita':'desfeita'}:${Date.now()}`,tipo:'alimentacao',descricao:`Refeição ${depois?'cumprida':'desmarcada'}: ${x.nome||'refeição'}`,pontos:depois?10:-10,ocorridoEm:agora});}}
+  }
+  if(chave==='treino:weeks'){
+    const velhas=new Map(arr(anterior).map(w=>[String(w?.id),w]));for(const w of arr(atual)){const v=velhas.get(String(w?.id));for(const dia of DIAS){const antes=!!v?.exec?.[dia]?.done,depois=!!w?.exec?.[dia]?.done;if(antes===depois)continue;const qtd=Math.max(1,arr((w?.template||{})[dia]).length),at=Number(w?.exec?.[dia]?.at)||Date.now();out.push({eventoId:`treino-concluido:${w.id}:${dia}:${depois?'feito':'desfeito'}:${at}`,tipo:'treino',descricao:`Treino ${depois?'concluído':'desmarcado'} (${qtd} exercício(s))`,pontos:(depois?1:-1)*qtd*10,ocorridoEm:new Date(at)});}}
+  }
   return out;
 }
 
@@ -58,8 +94,8 @@ export function calcularEventosXp(chave,anterior,atual,perfil={}){
 
 export async function registrarMudancaXp(usuarioId,chave,anterior,atual){
   await garantirExtratoXp(usuarioId);const perfil=await prisma.usuario.findUnique({where:{id:usuarioId},select:{metaAgua:true}});
-  for(const e of eventos(chave,anterior,atual,perfil))await prisma.xpLancamento.create({data:{usuarioId,...e}}).catch(err=>{if(err?.code!=='P2002')throw err;});
-  const s=await prisma.xpLancamento.aggregate({where:{usuarioId},_sum:{pontos:true}}),total=Math.max(0,Number(s._sum.pontos||0));await prisma.usuario.update({where:{id:usuarioId},data:{xp:total}});return total;
+  for(const e of eventos(chave,anterior,atual,perfil))await gravarUmaVez(usuarioId,e);
+  const s=await prisma.xpLancamento.aggregate({where:{usuarioId},_sum:{pontos:true}}),total=Number(s._sum.pontos||0);await prisma.usuario.update({where:{id:usuarioId},data:{xp:total}});return total;
 }
 
 export async function obterExtratoXp(usuarioId){

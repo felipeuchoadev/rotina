@@ -11,3 +11,5 @@ open class RedzoneWidgetProvider : AppWidgetProvider() {
 class MissionWidget : RedzoneWidgetProvider()
 class QuickActionsWidget : RedzoneWidgetProvider()
 class WaterWidget : RedzoneWidgetProvider()
+class ChecklistWidget : RedzoneWidgetProvider()
+class RankWidget : RedzoneWidgetProvider()
