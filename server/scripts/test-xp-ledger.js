@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { avaliarDiaPlanejado, calcularEventosXp, penalidadeInatividadePorPatente } from '../src/lib/xp-ledger.js';
+import { avaliarDiaPlanejado, calcularEventosXp, calcularFechamentoDia, penalidadeInatividadePorPatente } from '../src/lib/xp-ledger.js';
 import { rankOf } from '../src/lib/xp.js';
 
 const dia='2026-09-02';
@@ -41,5 +41,11 @@ assert.equal(avaliacao.total,7);
 assert.equal(avaliacao.feitos,5);
 assert.equal(avaliacao.pendentes.length,2);
 assert.equal(avaliacao.penalidade,20);
+
+const dez={total:10,feitos:9,pendentes:[{peso:10}],penalidade:10};
+assert.deepEqual(calcularFechamentoDia(dez,90,160),{ganhos:90,reducaoGanhos:45,penalidadePendencias:10,perdaTotal:55,saldoDoDia:35});
+assert.equal(calcularFechamentoDia({...dez,feitos:10,pendentes:[],penalidade:0},90,160).perdaTotal,0);
+const treinoGlobal=calcularEventosXp('treino:weeks',[{id:'wg',exec:{}}],[{id:'wg',exec:{qua:{done:true,at:1_788_342_400_000}}}],{treinoTemplate:{qua:[{id:1},{id:2},{id:3}]}});
+assert.equal(treinoGlobal[0].pontos,30);
 
 console.log('XP_LEDGER_TEST=OK');

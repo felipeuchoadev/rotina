@@ -29,7 +29,7 @@ export function avaliarDiaPlanejado(estados={},perfil={},iso){
   const add=(tipo,id,peso,feito)=>itens.push({tipo,id:String(id),peso,feito:!!feito});
   for(const x of arr(estados['rotina:dias']?.[iso]))add('rotina',x?.id||hash(x),10,feitoNaData(x,iso));
   const semanas=arr(estados['treino:weeks']),semana=semanas.find(w=>DIAS.some((_,i)=>isoDeDia(w?.startISO,i)===iso));
-  const exercicios=arr((semana?.template||estados['treino:tpl']||{})[dia]);
+  const plano={...(estados['treino:tpl']||{}),...(semana?.template||{})},exercicios=arr(plano[dia]);
   for(const x of exercicios)add('treino',x?.id||hash(x),10,!!semana?.exec?.[dia]?.done);
   const logsEstudo=arr(estados['estudo:logs']).filter(l=>l?.dateISO===iso);
   for(const id of arr(estados['estudo:semana']?.[dia]))add('estudo',id,40,logsEstudo.some(l=>String(l?.materiaId)===String(id)||String(l?.materia)===String(id)));
@@ -38,6 +38,13 @@ export function avaliarDiaPlanejado(estados={},perfil={},iso){
   if(meta)add('agua','meta',15,Number(estados['alim:agua']?.[iso]||0)>=meta);
   const concluidos=itens.filter(x=>x.feito),pendentes=itens.filter(x=>!x.feito);
   return{itens,concluidos,pendentes,total:itens.length,feitos:concluidos.length,penalidade:pendentes.reduce((s,x)=>s+x.peso,0)};
+}
+
+export function calcularFechamentoDia(avaliacao,ganhosDia,saldo=0){
+  const ganhos=Math.max(0,Math.floor(Number(ganhosDia)||0));
+  const meia=avaliacao?.pendentes?.length?Math.floor(ganhos/2):0;
+  const perda=avaliacao?.total?Number(avaliacao.penalidade||0)+meia:(!ganhos?penalidadeInatividadePorPatente(saldo):0);
+  return{ganhos,reducaoGanhos:meia,penalidadePendencias:Number(avaliacao?.penalidade||0),perdaTotal:perda,saldoDoDia:ganhos-perda};
 }
 
 // Materializa cada dia sem ganho real em uma única linha imutável. A data de
@@ -55,9 +62,7 @@ export async function aplicarPenalidadesInatividade(usuarioId,agora=new Date()){
   while(dia<=ontem){
     const chave=`fechamento:${dia}`;
     if(!cobrados.has(chave)){
-      const avaliacao=avaliarDiaPlanejado(estados,usuario,dia),ganhosDia=rows.filter(r=>r.pontos>0&&r.eventoId!=='saldo-inicial-v1'&&isoBrasilia(r.ocorridoEm)===dia).reduce((s,r)=>s+r.pontos,0);
-      const meia=avaliacao.pendentes.length?Math.floor(ganhosDia/2):0;
-      const perda=avaliacao.total?avaliacao.penalidade+meia:(!ganhosDia?penalidadeInatividadePorPatente(saldo):0);
+      const avaliacao=avaliarDiaPlanejado(estados,usuario,dia),ganhosDia=rows.filter(r=>r.pontos>0&&r.eventoId!=='saldo-inicial-v1'&&isoBrasilia(r.ocorridoEm)===dia).reduce((s,r)=>s+r.pontos,0),{perdaTotal:perda}=calcularFechamentoDia(avaliacao,ganhosDia,saldo);
       if(perda>0){await gravarUmaVez(usuarioId,{eventoId:chave,tipo:'perdas',descricao:avaliacao.total?`Fechamento ${dia.split('-').reverse().join('/')}: ${avaliacao.pendentes.length}/${avaliacao.total} pendência(s); ganhos do dia reduzidos pela metade`:`Dia sem planejamento nem atividade (${dia.split('-').reverse().join('/')})`,pontos:-perda,ocorridoEm:new Date(`${dia}T23:59:59-03:00`)});saldo-=perda;}
     }
     dia=diaSeguinte(dia);
@@ -82,7 +87,7 @@ function eventos(chave,anterior,atual,perfil){
     for(const dia of DIAS){const velhas=new Map(arr(a[dia]).map(x=>[String(x?.id),x]));for(const x of arr(n[dia])){const v=velhas.get(String(x?.id)),antes=!!v?.done,depois=!!x?.done;if(antes===depois)continue;out.push({eventoId:`refeicao:${x.id}:${depois?'feita':'desfeita'}:${Date.now()}`,tipo:'alimentacao',descricao:`Refeição ${depois?'cumprida':'desmarcada'}: ${x.nome||'refeição'}`,pontos:depois?10:-10,ocorridoEm:agora});}}
   }
   if(chave==='treino:weeks'){
-    const velhas=new Map(arr(anterior).map(w=>[String(w?.id),w]));for(const w of arr(atual)){const v=velhas.get(String(w?.id));for(const dia of DIAS){const antes=!!v?.exec?.[dia]?.done,depois=!!w?.exec?.[dia]?.done;if(antes===depois)continue;const qtd=Math.max(1,arr((w?.template||{})[dia]).length),at=Number(w?.exec?.[dia]?.at)||Date.now();out.push({eventoId:`treino-concluido:${w.id}:${dia}:${depois?'feito':'desfeito'}:${at}`,tipo:'treino',descricao:`Treino ${depois?'concluído':'desmarcado'} (${qtd} exercício(s))`,pontos:(depois?1:-1)*qtd*10,ocorridoEm:new Date(at)});}}
+    const velhas=new Map(arr(anterior).map(w=>[String(w?.id),w]));for(const w of arr(atual)){const v=velhas.get(String(w?.id));for(const dia of DIAS){const antes=!!v?.exec?.[dia]?.done,depois=!!w?.exec?.[dia]?.done;if(antes===depois)continue;const plano={...(perfil?.treinoTemplate||{}),...(w?.template||{})},qtd=Math.max(1,arr(plano[dia]).length),at=Number(w?.exec?.[dia]?.at)||Date.now();out.push({eventoId:`treino-concluido:${w.id}:${dia}:${depois?'feito':'desfeito'}:${at}`,tipo:'treino',descricao:`Treino ${depois?'concluído':'desmarcado'} (${qtd} exercício(s))`,pontos:(depois?1:-1)*qtd*10,ocorridoEm:new Date(at)});}}
   }
   return out;
 }
@@ -93,7 +98,7 @@ export function calcularEventosXp(chave,anterior,atual,perfil={}){
 }
 
 export async function registrarMudancaXp(usuarioId,chave,anterior,atual){
-  await garantirExtratoXp(usuarioId);const perfil=await prisma.usuario.findUnique({where:{id:usuarioId},select:{metaAgua:true}});
+  await garantirExtratoXp(usuarioId);const [perfilUsuario,planoTreino]=await Promise.all([prisma.usuario.findUnique({where:{id:usuarioId},select:{metaAgua:true}}),chave==='treino:weeks'?prisma.userState.findUnique({where:{usuarioId_chave:{usuarioId,chave:'treino:tpl'}},select:{valor:true}}):null]),perfil={...perfilUsuario,treinoTemplate:planoTreino?.valor||{}};
   for(const e of eventos(chave,anterior,atual,perfil))await gravarUmaVez(usuarioId,e);
   const s=await prisma.xpLancamento.aggregate({where:{usuarioId},_sum:{pontos:true}}),total=Number(s._sum.pontos||0);await prisma.usuario.update({where:{id:usuarioId},data:{xp:total}});return total;
 }
