@@ -871,7 +871,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v181';
+const APP_BUILD = 'redzone-v182';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -1040,7 +1040,7 @@ const DIAS_AB = {seg:'SEG',ter:'TER',qua:'QUA',qui:'QUI',sex:'SEX',sab:'SÁB',do
 
 /* Patentes — XP ANTIHUMANO (meses de constância pra chegar em 3º Sgt) */
 const RANKS = [
-  {id:'bizonho', name:'BIZONHO',      min:-Infinity,divisas:0, estrela:false, simbolo:'🫟'},
+  {id:'bizonho', name:'BIZONHO',      min:-Infinity,divisas:0, estrela:false, simbolo:'🫏'},
   {id:'recruta', name:'Recruta',      min:0,      divisas:0, estrela:false},
   {id:'soldado', name:'Soldado',      min:8000,   divisas:1, estrela:false},
   {id:'cabo',    name:'Cabo',         min:40000,  divisas:2, estrela:false},
@@ -1059,7 +1059,7 @@ function nextRank(xp){ return RANKS.find(k=>k.min>xp)||null; }
 --------------------------------------------------------------------------- */
 function insignia(rankId, cls='insignia'){
   const r = RANKS.find(x=>x.id===rankId)||RANKS[0];
-  if(r.id==='bizonho')return `<svg class="${cls}" viewBox="0 0 38 68" xmlns="http://www.w3.org/2000/svg"><rect x="1.4" y="1.4" width="35.2" height="65.2" rx="4" fill="#4b3025" stroke="#d49a63" stroke-width="2"/><text x="19" y="42" text-anchor="middle" font-size="25">🫟</text></svg>`;
+  if(r.id==='bizonho')return `<svg class="${cls}" viewBox="0 0 38 68" xmlns="http://www.w3.org/2000/svg"><rect x="1.4" y="1.4" width="35.2" height="65.2" rx="4" fill="#4b3025" stroke="#d49a63" stroke-width="2"/><text x="19" y="42" text-anchor="middle" font-size="25">🫏</text></svg>`;
   const n = r.divisas; // 0=Recruta, 1=Soldado, 2=Cabo, 3=3º Sargento
   // divisas brancas em "V" sobre patch verde (padrão graduação de praça EB)
   let chevrons='';
@@ -1315,7 +1315,7 @@ function sincronizarExperienciaNativa(){
   clearTimeout(_nativeSyncTimer);_nativeSyncTimer=setTimeout(()=>{
     try{
       if(!S||!window.RedzoneNative)return;const tema=THEMES.find(x=>x.id===(S.profile.tema||'red'))||THEMES[0],hoje=todayISO(),dia=hojeDia(),wi=weekContainingToday(),semana=wi>=0?S.treinoWeeks[wi]:null,treinos=planoTreinoDaSemana(wi,false)?.[dia]||[],rotinas=S.rotinaDias?.[hoje]||[],estudos=S.estudoSemana?.[dia]||[];
-      const refeicoes=S.alimSemana?.[dia]||[],xpAtual=computeXP(),painel={name:S.profile.nome||'Soldado',rank:rankOf(xpAtual).name||'Recruta',rankIcon:xpAtual<0?'🫟':'▲',xp:xpAtual,bg:tema.bg,accent:tema.a,accent2:tema.a2,water:Number(S.agua?.[hoje]||0),waterGoal:Number(S.profile.metaAgua||2500),routineDone:rotinas.filter(x=>atividadeConcluidaNaData(x,hoje)).length,routineTotal:rotinas.length,trainingDone:semana?.exec?.[dia]?.done?treinos.length:0,trainingTotal:treinos.length,studyDone:estudos.filter(id=>estudoFeitoHoje(id)).length,studyTotal:estudos.length,mealDone:refeicoes.filter(x=>x.done===hoje).length,mealTotal:refeicoes.length};
+      const refeicoes=S.alimSemana?.[dia]||[],xpAtual=computeXP(),painel={name:S.profile.nome||'Soldado',rank:rankOf(xpAtual).name||'Recruta',rankIcon:xpAtual<0?'🫏':'▲',xp:xpAtual,bg:tema.bg,accent:tema.a,accent2:tema.a2,water:Number(S.agua?.[hoje]||0),waterGoal:Number(S.profile.metaAgua||2500),routineDone:rotinas.filter(x=>atividadeConcluidaNaData(x,hoje)).length,routineTotal:rotinas.length,trainingDone:semana?.exec?.[dia]?.done?treinos.length:0,trainingTotal:treinos.length,studyDone:estudos.filter(id=>estudoFeitoHoje(id)).length,studyTotal:estudos.length,mealDone:refeicoes.filter(x=>x.done===hoje).length,mealTotal:refeicoes.length};
       window.RedzoneNative.syncDashboard?.(JSON.stringify(painel));
       const avisos=[];if(S.config?.notif){for(let n=0;n<7;n++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,dc=DIAS[(d.getDay()+6)%7],partes=[],rt=S.rotinaDias?.[iso]||[],es=S.estudoSemana?.[dc]||[],ref=S.alimSemana?.[dc]||[];if((S.treinoTemplate?.[dc]||[]).length)partes.push('treino');if(es.length)partes.push(`${es.length} matéria(s)`);if(ref.length)partes.push(`${ref.length} refeição(ões)`);if(rt.length)partes.push(`${rt.length} tarefa(s)`);const add=(h,m,id,title,body,category,url,action='ABRIR MISSÃO')=>{const at=new Date(d);at.setHours(h,m,0,0);if(at>Date.now())avisos.push({id:`${iso}-${id}`,at:at.getTime(),tag:`${iso}-${id}`,title,body,category,url,action,label:'REDZONE • '+category.toUpperCase(),bg:tema.bg,accent:tema.a2})};if(partes.length)add(7,0,'plano','Sua missão de hoje',partes.join(' · '),'system','/rotina/#tab=inicio');add(13,0,'agua','Hora de hidratar','Registre sua água e avance até a meta diária.','food','/rotina/#tab=alimentacao','REGISTRAR ÁGUA');if(partes.length)add(20,0,'pendencias','A cobrança final se aproxima','Conclua tudo: qualquer pendência corta seus ganhos pela metade e desconta XP.','routine','/rotina/#tab=inicio');add(21,30,'xp','Última chamada para sua patente','Uma única pendência já gera penalidade hoje. Confira agora.','system','/rotina/#tab=inicio')}}
       window.RedzoneNative.syncReminders?.(JSON.stringify(avisos));
@@ -4764,7 +4764,7 @@ function centralNotificacoesSheet(){
 }
 function widgetsSheet(){
   const nativo=!!window.RedzoneNative?.pinWidget;
-  openSheet(`<h3>📲 Widgets REDZONE</h3><p class="small muted">Escolha um modelo. O Android mostrará a confirmação para colocá-lo na tela inicial.</p>${[['mission','🎯','Missão de hoje','Objetivos, progresso, patente e XP.'],['checklist','✅','Checklist completo','Rotina, treino, estudos e refeições separados.'],['rank','🫟','Patente e XP','Saldo atual, inclusive negativo e BIZONHO.'],['actions','⚡','Ações rápidas','Atalhos para treino, estudo, rotina e finanças.'],['water','💧','Água e patente','Meta de água, progresso e XP.']].map(x=>`<button class="rowitem" data-pin-widget="${x[0]}" style="width:100%;color:var(--text);cursor:pointer"><span style="font-size:28px">${x[1]}</span><span class="txt"><span class="t">${x[2]}</span><span class="s">${x[3]}</span></span><span class="muted" style="font-size:20px">＋</span></button>`).join('')}<div class="card small muted">${nativo?'Se o celular não mostrar a confirmação, pressione um espaço vazio da tela inicial e escolha Widgets → REDZONE.':'Os widgets são exclusivos do APK nativo. Atualize o REDZONE no celular para a versão mais recente.'}</div>`);
+  openSheet(`<h3>📲 Widgets REDZONE</h3><p class="small muted">Escolha um modelo. O Android mostrará a confirmação para colocá-lo na tela inicial.</p>${[['mission','🎯','Missão de hoje','Objetivos, progresso, patente e XP.'],['checklist','✅','Checklist completo','Rotina, treino, estudos e refeições separados.'],['rank','🫏','Patente e XP','Saldo atual, inclusive negativo e BIZONHO.'],['actions','⚡','Ações rápidas','Atalhos para treino, estudo, rotina e finanças.'],['water','💧','Água e patente','Meta de água, progresso e XP.']].map(x=>`<button class="rowitem" data-pin-widget="${x[0]}" style="width:100%;color:var(--text);cursor:pointer"><span style="font-size:28px">${x[1]}</span><span class="txt"><span class="t">${x[2]}</span><span class="s">${x[3]}</span></span><span class="muted" style="font-size:20px">＋</span></button>`).join('')}<div class="card small muted">${nativo?'Se o celular não mostrar a confirmação, pressione um espaço vazio da tela inicial e escolha Widgets → REDZONE.':'Os widgets são exclusivos do APK nativo. Atualize o REDZONE no celular para a versão mais recente.'}</div>`);
   $$('[data-pin-widget]').forEach(b=>b.onclick=()=>{if(!nativo)return toast('Atualize e abra pelo aplicativo REDZONE no celular.');window.RedzoneNative.pinWidget(b.dataset.pinWidget)});
 }
 function trocarEmailSheet(){
