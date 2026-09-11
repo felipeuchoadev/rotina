@@ -9,4 +9,9 @@
     <string name="widget_water_description">Água diária, patente e XP</string>
     <string name="widget_checklist_description">Checklist completo de hoje</string>
     <string name="widget_rank_description">Patente e saldo de XP</string>
+    <string name="widget_routine_description">Lista da rotina de hoje</string>
+    <string name="widget_training_description">Treinos planejados</string>
+    <string name="widget_study_description">Estudos planejados</string>
+    <string name="widget_agenda_description">Próximas datas importantes</string>
+    <string name="widget_finance_description">Resumo financeiro mensal</string>
 </resources>

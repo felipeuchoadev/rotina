@@ -3,7 +3,7 @@
    Sempre que você subir código novo no host, muda a versão do CACHE abaixo
    (ou a lógica de fetch pega o novo do servidor). O app se atualiza sozinho
    na próxima abertura. */
-const CACHE = 'redzone-v182';
+const CACHE = 'redzone-v183';
 
 // ---- Web Push: recebe notificação mesmo com o app fechado ----
 self.addEventListener('push', (e) => {
@@ -51,6 +51,7 @@ const CORE = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './bizonho-badge.png',
   './favicon-rz.png'
   ,'./favicon.ico'
 ];

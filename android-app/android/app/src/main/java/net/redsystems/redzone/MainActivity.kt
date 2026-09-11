@@ -79,8 +79,9 @@ class MainActivity : ComponentActivity() {
         root.addView(webView, FrameLayout.LayoutParams(-1, -1)); root.addView(offline, FrameLayout.LayoutParams(-1, -1)); setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars: Insets = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-            webView.setPadding(0, bars.top, 0, 0)
-            offline.setPadding(0, bars.top, 0, 0)
+            val breathingRoom=(8*resources.displayMetrics.density).toInt()
+            webView.setPadding(0, bars.top+breathingRoom, 0, 0)
+            offline.setPadding(0, bars.top+breathingRoom, 0, 0)
             insets
         }
     }
@@ -162,7 +163,7 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun pinWidget(type: String) {
             runOnUiThread {
                 if (Build.VERSION.SDK_INT < 26) { Toast.makeText(this@MainActivity, "Pressione a tela inicial e abra Widgets > REDZONE", Toast.LENGTH_LONG).show(); return@runOnUiThread }
-                val provider = when(type) { "actions" -> QuickActionsWidget::class.java; "water" -> WaterWidget::class.java; "checklist" -> ChecklistWidget::class.java; "rank" -> RankWidget::class.java; else -> MissionWidget::class.java }
+                val provider = when(type) { "actions" -> QuickActionsWidget::class.java; "water" -> WaterWidget::class.java; "checklist" -> ChecklistWidget::class.java; "rank" -> RankWidget::class.java; "routine" -> RoutineWidget::class.java; "training" -> TrainingWidget::class.java; "study" -> StudyWidget::class.java; "agenda" -> AgendaWidget::class.java; "finance" -> FinanceWidget::class.java; else -> MissionWidget::class.java }
                 val manager=getSystemService(APPWIDGET_SERVICE) as AppWidgetManager
                 val component=ComponentName(this@MainActivity,provider)
                 if(!manager.isRequestPinAppWidgetSupported){Toast.makeText(this@MainActivity,"Seu iniciador usa o menu Widgets. Procure por REDZONE.",Toast.LENGTH_LONG).show();return@runOnUiThread}
