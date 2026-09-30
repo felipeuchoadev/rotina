@@ -6,7 +6,7 @@ const PRIV = process.env.VAPID_PRIVATE || '';
 export const pushAtivo = !!(PUB && PRIV);
 
 if (pushAtivo) {
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@redsystems.ddns.net', PUB, PRIV);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@redzone.sytes.net', PUB, PRIV);
 }
 export const vapidPublic = PUB;
 

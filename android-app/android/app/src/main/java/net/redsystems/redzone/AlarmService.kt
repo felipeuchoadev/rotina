@@ -38,7 +38,7 @@ class AlarmService : Service() {
             .addAction(0,"DESLIGAR",stopPending).build()
         startForeground(NOTIFICATION_ID, notification);AlarmRuntimeState.active=true
         runCatching {
-            val custom = alarm.optString("customUrl").takeIf { alarm.optString("som") == "custom" && it.startsWith("https://redsystems.ddns.net/") }
+            val custom = alarm.optString("customUrl").takeIf { alarm.optString("som") == "custom" && it.startsWith("https://redzone.sytes.net/") }
             val next = MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 if (custom != null) setDataSource(custom) else setDataSource(this@AlarmService, Settings.System.DEFAULT_ALARM_ALERT_URI)

@@ -823,7 +823,7 @@ input::placeholder,textarea::placeholder{color:var(--text-dim)!important;opacity
 ========================================================================== */
 
 /* ---------- API (backend Node + PostgreSQL na VM) ---------- */
-const API_BASE = location.pathname.includes('/rotina') ? '/rotina/api' : 'https://redsystems.ddns.net/rotina/api';
+const API_BASE = location.pathname.includes('/rotina') ? '/rotina/api' : 'https://redzone.sytes.net/api';
 let authToken = localStorage.getItem('disc:token') || null;
 function tokenPayload(t=authToken){try{const p=String(t||'').split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(p))}catch{return {}}}
 function tokenOwner(t=authToken){ return tokenPayload(t).sub||null; }

@@ -20,8 +20,8 @@ import java.net.URL
 import java.security.MessageDigest
 
 object UpdateManager {
-    private const val VERSION_URL = "https://redsystems.ddns.net/rotina/app-version.json"
-    private const val APK_HOST = "redsystems.ddns.net"
+    private const val VERSION_URL = "https://redzone.sytes.net/app-version.json"
+    private const val APK_HOST = "redzone.sytes.net"
     private var checking = false
     private var checkedAt = 0L
 

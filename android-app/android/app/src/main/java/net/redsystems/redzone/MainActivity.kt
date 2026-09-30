@@ -178,5 +178,5 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun share(text: String) { runOnUiThread { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type="text/plain"; putExtra(Intent.EXTRA_TEXT, text) }, "Compartilhar")) } }
         @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
     }
-    companion object { const val APP_HOST = "redsystems.ddns.net"; const val APP_URL = "https://redsystems.ddns.net/rotina/?android=1" }
+    companion object { const val APP_HOST = "redzone.sytes.net"; const val APP_URL = "https://redzone.sytes.net/?android=1" }
 }

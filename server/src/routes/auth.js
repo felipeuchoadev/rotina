@@ -10,7 +10,7 @@ import { validarEmailPadrao } from '../lib/email.js';
 
 export const authRouter = Router();
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const APP_URL = process.env.APP_URL || 'https://redsystems.ddns.net/rotina/';
+const APP_URL = process.env.APP_URL || 'https://redzone.sytes.net/';
 
 const cadastroSchema = z.object({
   email: z.string().email().transform((s) => s.toLowerCase().trim()),
