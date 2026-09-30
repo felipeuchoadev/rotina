@@ -491,6 +491,7 @@ html.chat-open,body.chat-open{overflow:hidden!important;overscroll-behavior:none
 .emblema.big{width:min(62vw,238px); height:auto; aspect-ratio:1; margin-bottom:-4px;}
 .auth-title{font-weight:800; font-size:34px; text-align:center; letter-spacing:-.01em;}
 .auth-sub{text-align:center; color:var(--text-dim); margin:4px 0 24px; font-size:15px;}
+.auth-version{margin:18px 0 0;text-align:center;color:var(--text-dim);font-size:10px;letter-spacing:.12em;opacity:.62;}
 .tabs{display:flex; gap:8px; margin-bottom:16px;}
 .tabs button{flex:1; padding:13px; border-radius:14px; border:1px solid var(--line); background:transparent; color:var(--text-dim); font-weight:700; font-size:15px;}
 .tabs button.on{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border-color:transparent;}
@@ -872,7 +873,8 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v183';
+const APP_BUILD = 'redzone-v184';
+const APP_VERSION_LABEL = 'v1.5';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -1354,7 +1356,7 @@ function renderAuth(){
       <div class="field"><label>Senha</label><input id="lgPass" name="password" type="password" placeholder="••••••••" autocomplete="current-password"></div>
       <div class="err" id="lgErr"></div>
       <button class="btn" id="lgBtn">Voltar à Batalha</button>
-      <p class="auth-sub" style="margin-top:12px"><a id="toEsqueci" style="cursor:pointer">Esqueci minha senha</a></p>`;
+      <p class="auth-sub" style="margin-top:12px"><a id="toEsqueci" style="cursor:pointer">Esqueci minha senha</a></p><div class="auth-version">REDZONE · ${APP_VERSION_LABEL}</div>`;
     $('#toSignup').onclick=()=>{ authMode='signup'; signupStep=1; signupDraft={}; renderAuth(); };
     $('#lgBtn').onclick=doLogin;
     $('#toEsqueci').onclick=esqueciSenhaSheet;
