@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationCompat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -18,8 +19,10 @@ import org.json.JSONObject
 object NativeNotifications {
     private val channels=listOf("routine" to "Rotina", "training" to "Treinos", "study" to "Estudos", "food" to "Alimentação", "finance" to "Finanças", "social" to "Mensagens e Batalha", "system" to "REDZONE")
     fun createChannels(context:Context){if(Build.VERSION.SDK_INT<26)return;val m=context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager;channels.forEach{(id,name)->m.createNotificationChannel(NotificationChannel("redzone_$id",name,NotificationManager.IMPORTANCE_HIGH).apply{description="Avisos personalizados do REDZONE"})}}
-    fun show(context:Context,raw:String){val d=runCatching{JSONObject(raw)}.getOrNull()?:return;show(context,d)}
-    fun show(context:Context,d:JSONObject){
+    fun canPost(context:Context):Boolean = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context,android.Manifest.permission.POST_NOTIFICATIONS)==android.content.pm.PackageManager.PERMISSION_GRANTED
+    fun show(context:Context,raw:String):Boolean{val d=runCatching{JSONObject(raw)}.getOrNull()?:return false;return show(context,d)}
+    fun show(context:Context,d:JSONObject):Boolean{
+        if(!canPost(context))return false
         createChannels(context)
         val category=d.optString("category","system").takeIf{c->channels.any{it.first==c}}?:"system"
         val tag=d.optString("tag","redzone-${System.currentTimeMillis()}")
@@ -28,6 +31,7 @@ object NativeNotifications {
         val custom=RemoteViews(context.packageName,R.layout.notification_redzone);custom.setTextViewText(R.id.notification_category,d.optString("label","REDZONE").uppercase());custom.setTextViewText(R.id.notification_title,d.optString("title","REDZONE"));custom.setTextViewText(R.id.notification_body,d.optString("body","Você tem uma nova missão."));custom.setTextViewText(R.id.notification_action,d.optString("action","ABRIR MISSÃO")+"  ›");custom.setInt(R.id.notification_root,"setBackgroundColor",runCatching{Color.parseColor(d.optString("bg","#111319"))}.getOrDefault(Color.rgb(17,19,25)));custom.setInt(R.id.notification_rail,"setBackgroundColor",accent);custom.setTextColor(R.id.notification_category,accent);custom.setTextColor(R.id.notification_action,accent);custom.setOnClickPendingIntent(R.id.notification_action,content)
         val n=NotificationCompat.Builder(context,"redzone_$category").setSmallIcon(R.mipmap.ic_launcher).setContentTitle(d.optString("title","REDZONE")).setContentText(d.optString("body")).setSubText("REDZONE").setCustomContentView(custom).setCustomBigContentView(custom).setStyle(NotificationCompat.DecoratedCustomViewStyle()).setContentIntent(content).setAutoCancel(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_HIGH).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(NotificationCompat.CATEGORY_REMINDER).setGroup("redzone_missoes").setColorized(true).setColor(accent).build()
         (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(tag,tag.hashCode(),n)
+        return true
     }
 }
 

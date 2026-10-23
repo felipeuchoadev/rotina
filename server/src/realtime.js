@@ -78,7 +78,9 @@ export function initRealtime(httpServer, corsOrigins) {
     const token = socket.handshake.auth?.token;
     if (!token) return next(new Error('sem token'));
     try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET || 'dev-inseguro-troque');
+      const jwtSecret = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-inseguro-troque');
+      if (!jwtSecret) return next(new Error('JWT_SECRET indisponível'));
+      const payload = jwt.verify(token, jwtSecret);
       socket.userId = payload.sub;
       next();
     } catch {

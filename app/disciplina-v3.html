@@ -328,7 +328,7 @@ button.rowitem{width:100%;text-align:left;font:inherit}
 .week-plan-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px;margin:10px 0}.week-plan-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .week-plan-top{display:flex;align-items:center;gap:10px}.week-plan-main{flex:1;min-width:0}.week-plan-main b,.week-plan-main span{display:block}.week-plan-main span{font-size:12px;color:var(--text-dim);margin-top:3px}.week-plan-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.week-plan-actions .btn{flex:1;min-width:88px}.week-plan-move{display:flex;gap:5px}.week-plan-move button{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font-weight:900}
 .natural-video{display:block;width:auto!important;height:auto!important;max-width:100%;max-height:min(68vh,720px)!important;margin:10px auto 0;border-radius:12px;background:#000;object-fit:contain}
-@media(max-width:520px){.natural-video{max-height:62dvh!important}}
+@media(max-width:520px){.natural-video{max-height:62dvh!important}.water-bars{gap:7px;padding-inline:8px}.water-bars .bar{flex-basis:42px;min-width:42px}.contador-card{gap:9px;padding:12px}.contador-ico{font-size:22px}.contador-card .s{line-height:1.45}.contador-total{font-size:19px;font-weight:900;color:var(--accent2);text-align:center;min-width:44px}.contador-total small{display:block;font-size:10px;color:var(--text-dim)}}
 .training-week-hero{position:relative;overflow:hidden;max-width:900px;margin:8px auto 13px;padding:18px 20px;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 13%,var(--surface)),var(--surface) 65%);box-shadow:0 18px 45px -32px var(--accent)}.training-week-hero::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;right:-70px;top:-105px;background:color-mix(in srgb,var(--accent) 20%,transparent);filter:blur(10px)}.training-week-kicker{color:var(--accent2);font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.training-week-title{font-size:23px;margin-top:4px;max-width:720px}.training-week-meta{display:flex;justify-content:space-between;gap:14px;margin-top:9px;color:var(--text-dim);font-size:12px}.training-week-progress{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:11px}.training-week-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .training-day-card{max-width:900px;margin:12px auto;padding:12px}.training-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 3px 10px}.training-day-head strong{font-size:15px}.training-exercise{position:relative;display:block;padding:14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--surface2),color-mix(in srgb,var(--surface2) 80%,#000));margin-top:9px}.training-exercise.has-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px);gap:18px;align-items:start}.training-exercise.done{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}.training-exercise-copy{min-width:0}.training-exercise-heading{display:flex;align-items:flex-start;gap:9px}.training-exercise-name{flex:1;min-width:0;font-size:17px;font-weight:850;line-height:1.25}.training-caption{margin:10px 0 2px;padding:9px 11px;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text-dim);font-size:12.5px;line-height:1.45;white-space:pre-wrap}.training-media{min-width:0}.training-video-label{margin:0 0 6px;color:var(--text-dim);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}.training-exercise .natural-video{width:100%!important;max-width:340px;max-height:min(52vh,430px)!important;margin:0 auto}.training-exercise-actions{display:flex;gap:5px;flex:0 0 auto}.upload-progress{height:8px;margin-top:9px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.08)}.upload-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .18s}.upload-status{margin-top:7px;color:var(--text-dim);font-size:12px}
 @media(max-width:680px){.training-week-hero{padding:15px 16px}.training-week-title{font-size:20px}.training-week-meta{display:block}.training-day-card{padding:9px}.training-exercise.has-video{grid-template-columns:1fr;gap:12px}.training-exercise{padding:11px}.training-exercise .natural-video{width:auto!important;max-width:100%;max-height:46dvh!important}.training-caption{font-size:12px}.training-media{border-top:1px solid var(--line);padding-top:10px}}
@@ -716,7 +716,7 @@ input::placeholder,textarea::placeholder{color:var(--text-dim)!important;opacity
 .admin-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 18px}
 .admin-tool{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);cursor:pointer;color:var(--text);text-align:left}.admin-tool b,.admin-tool span{display:block}.admin-tool span{color:var(--text-dim);font-size:13px;margin-top:5px}
 .admin-mode .nav,.admin-mode .navbd{display:none!important}.admin-mode #scr-admin{padding-bottom:40px}.admin-head{display:flex;align-items:center;justify-content:space-between;padding:22px 0 14px;border-bottom:1px solid var(--line)}.admin-head strong{font-size:22px}.admin-search input{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px 14px;outline:none}.admin-search input:focus{border-color:var(--accent)}
-.admin-brand{height:58px;max-width:230px;object-fit:contain;object-position:left}.feed-full{position:absolute;right:12px;bottom:12px;z-index:4;width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.72);color:#fff;font-size:22px}.media-lightbox{position:fixed;inset:0;width:100vw;height:100dvh;box-sizing:border-box;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:hidden;overscroll-behavior:contain;touch-action:none}.media-lightbox img,.media-lightbox video{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;touch-action:auto}.media-lightbox .close-media{position:fixed;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:rgba(30,33,40,.9);color:#fff;font-size:28px}.hist-detail{border:1px solid var(--line);border-radius:18px;background:var(--surface2);margin:12px 0;overflow:hidden}.hist-detail>summary{cursor:pointer;padding:17px;display:flex;justify-content:space-between;gap:12px;align-items:center}.hist-detail>summary b{font-size:17px}.hist-detail>summary span{color:var(--text-dim);font-size:13px}.hist-event{margin:0 12px 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.hist-event-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}.hist-event-head strong{font-size:15px}.hist-event-head time{color:var(--text-dim);font-size:11px;white-space:nowrap}.hist-line{padding:7px 0;border-top:1px solid var(--line);line-height:1.45;overflow-wrap:anywhere}.hist-line:first-of-type{border-top:0}.hist-empty{padding:16px;color:var(--text-dim);text-align:center}.water-bars{height:155px;gap:8px;padding-top:24px}.post-top{gap:14px;padding:16px}.post-top .n{line-height:1.3}.post-top .t{line-height:1.45;margin-top:3px}
+.admin-brand{height:58px;max-width:230px;object-fit:contain;object-position:left}.feed-full{position:absolute;right:12px;bottom:12px;z-index:4;width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.72);color:#fff;font-size:22px}.media-lightbox{position:fixed;inset:0;width:100vw;height:100dvh;box-sizing:border-box;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:hidden;overscroll-behavior:contain;touch-action:none}.media-lightbox img,.media-lightbox video{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;touch-action:auto}.media-lightbox .close-media{position:fixed;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:rgba(30,33,40,.9);color:#fff;font-size:28px}.hist-detail{border:1px solid var(--line);border-radius:18px;background:var(--surface2);margin:12px 0;overflow:hidden}.hist-detail>summary{cursor:pointer;padding:17px;display:flex;justify-content:space-between;gap:12px;align-items:center}.hist-detail>summary b{font-size:17px}.hist-detail>summary span{color:var(--text-dim);font-size:13px}.hist-event{margin:0 12px 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.hist-event-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}.hist-event-head strong{font-size:15px}.hist-event-head time{color:var(--text-dim);font-size:11px;white-space:nowrap}.hist-line{padding:7px 0;border-top:1px solid var(--line);line-height:1.45;overflow-wrap:anywhere}.hist-line:first-of-type{border-top:0}.hist-empty{padding:16px;color:var(--text-dim);text-align:center}.water-chart-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}.water-bars{width:max-content;min-width:100%;height:180px;gap:8px;padding:30px 4px 25px;overflow:visible;scrollbar-width:thin}.water-bars .bar{flex:0 0 38px;min-width:38px}.water-bars .bar span{white-space:nowrap;font-size:9px}.water-bars .bar b{white-space:nowrap;font-size:9px;top:-17px}.post-top{gap:14px;padding:16px}.post-top .n{line-height:1.3}.post-top .t{line-height:1.45;margin-top:3px}
 @media(min-width:900px){#app.admin-mode{padding-left:0;max-width:1180px}.admin-mode .screen{padding-left:42px;padding-right:42px}}
 .support-banner{position:fixed;z-index:58;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid var(--accent);border-radius:16px;background:var(--surface);box-shadow:0 12px 36px rgba(0,0,0,.45)}
 .support-banner button{border:0;border-radius:11px;padding:9px 12px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer}
@@ -863,18 +863,35 @@ function novaVersao(chave){ const agora=Math.trunc(Date.now()+(typeof _serverClo
 let _flushando=false;
 async function flushQueue(){
   if(_flushando || !authToken) return; _flushando=true;
-  let q=offQueue(); const rest=[]; let ok=0;
-  for(const it of q){ try{ await api('/state/'+encodeURIComponent(it.chave),{method:'PUT',body:{valor:it.valor,versao:it.versao||novaVersao(it.chave),clientId:CLIENT_ID,resetId:_accountResetId}}); ok++; }catch(e){ if(e?.status===409&&e?.data?.reset){ setQueue([]); location.reload(); break; } rest.push(it); } }
-  setQueue(rest); _flushando=false;
-  return rest.length===0;
+  const q=offQueue(); const rest=[];
+  try{
+    for(const it of q){
+      try{
+        let versao=Number(it.versao||novaVersao(it.chave));
+        let r=await api('/state/'+encodeURIComponent(it.chave),{method:'PUT',body:{valor:it.valor,versao,clientId:CLIENT_ID,resetId:_accountResetId}});
+        // O servidor responde 200 também quando ignora uma versão antiga.
+        // Reenvie o valor local com uma versão acima da vencedora para não
+        // descartar silenciosamente o que foi salvo enquanto offline.
+        if(r?.ignorada){
+          versao=Math.max(Math.trunc(Date.now()+(typeof _serverClockOffset==='number'?_serverClockOffset:0)),Number(r.versao||0)+1);
+          _stateVersoes[it.chave]=versao;
+          r=await api('/state/'+encodeURIComponent(it.chave),{method:'PUT',body:{valor:it.valor,versao,clientId:CLIENT_ID,resetId:_accountResetId}});
+          if(r?.ignorada)throw new Error('A alteração offline perdeu novamente uma disputa de sincronização.');
+        }
+        if(r?.valor!==undefined){const prop=cameMap(it.chave);if(prop&&JSON.stringify(S?.[prop])===JSON.stringify(it.valor))S[prop]=r.valor;}
+      }catch(e){ if(e?.status===409&&e?.data?.reset){ setQueue([]); location.reload(); return false; } rest.push(it); }
+    }
+    setQueue(rest);
+    return rest.length===0;
+  }finally{_flushando=false;}
 }
 window.addEventListener('online', ()=>{ flushQueue(); });
 setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(); },5000);
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v185';
-const APP_VERSION_LABEL = 'v1.5';
+const APP_BUILD = 'redzone-v186';
+const APP_VERSION_LABEL = 'v1.6';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -913,8 +930,10 @@ const Store = {
       if(key==='rotina:dias'&&confirmado)S.rotinaDias=confirmado;
       return true; }
       catch(e){if(e?.status===409&&e?.data?.reset){ setQueue([]); location.reload(); return false; }const q=offQueue().filter(i=>i.chave!==key);q.push({chave:key,valor:val});setQueue(q);return true;}};
-    _storeWriteChains[key]=(_storeWriteChains[key]||Promise.resolve()).catch(()=>{}).then(enviar);
-    return _storeWriteChains[key];
+    const pendente=(_storeWriteChains[key]||Promise.resolve()).catch(()=>{}).then(enviar);
+    _storeWriteChains[key]=pendente;
+    pendente.finally(()=>{if(_storeWriteChains[key]===pendente)delete _storeWriteChains[key]}).catch(()=>{});
+    return pendente;
   },
   async del(key){ try{ await api('/state/'+encodeURIComponent(key)+'?src='+encodeURIComponent(CLIENT_ID),{method:'DELETE'}); }catch(e){} },
 };
@@ -927,7 +946,7 @@ function applyRemoteState(chave, valor, versao=0){
   if(chave==='estudo:materias'&&$('#matGrupos')&&$('#overlay')?.classList.contains('show'))return;
   // Uma edição confirmada neste aparelho e ainda na fila é a cópia mais nova
   // conhecida aqui. Não deixe um evento remoto apagar esse trabalho antes do retry.
-  if(offQueue().some(item=>item.chave===chave)) return;
+  if(offQueue().some(item=>item.chave===chave)||_storeWriteChains[chave]) return;
   if(versao&&Number(versao)<Number(_stateVersoes[chave]||0)) return;
   if(versao) _stateVersoes[chave]=Number(versao);
   if(valor===null || valor===undefined) return;   // delete: ignora (raro; próximo load resolve)
@@ -1235,6 +1254,8 @@ async function loadUserData(){
   }
   // aplica escritas offline pendentes por cima do que veio do servidor
   offQueue().forEach(it=>{ st[it.chave]=it.valor; });
+  // Confirmações locais recentes sobrevivem a respostas completas atrasadas do servidor.
+  try{const local=JSON.parse(localStorage.getItem(userStorageKey('local:rotina:dias'))||'null');if(local&&st['rotina:dias'])st['rotina:dias']=mergeRotinaDiasLocal(local,st['rotina:dias']);}catch{}
   const u = me.usuario;
   const g = (k,d)=> st[k]!==undefined && st[k]!==null ? st[k] : d;
   S = {
@@ -1275,8 +1296,8 @@ function saveProfile(){
   // ao servidor, evitando um tema antigo vencer por diferença de conexão.
   _profileSaveChain=_profileSaveChain.catch(()=>{}).then(async()=>{
     const p={...S.profile};
-    try{const r=await api('/perfil',{method:'PATCH',body:{nomeGuerra:p.nome,username:p.username,idade:p.idade,pesoKg:p.peso,alturaCm:p.altura,fotoUrl:p.foto,bio:p.bio||'',tema:p.tema,metaAgua:p.metaAgua,clientId:CLIENT_ID}});if(r?.usuario)applyRemoteProfile(r.usuario)}catch(e){console.error(e)}
-    await Store.set('perfil:dados',{nome:p.nome,username:p.username,peso:p.peso,altura:p.altura});
+    try{const r=await api('/perfil',{method:'PATCH',body:{nomeGuerra:p.nome,username:p.username,idade:p.idade,pesoKg:p.peso,alturaCm:p.altura,fotoUrl:p.foto,bio:p.bio||'',tema:p.tema,metaAgua:p.metaAgua,clientId:CLIENT_ID}});if(r?.usuario)applyRemoteProfile(r.usuario);await Store.set('perfil:dados',{nome:p.nome,username:p.username,peso:p.peso,altura:p.altura});return true}
+    catch(e){console.error(e);toast(e?.data?.erro||e?.message||'Não foi possível salvar as alterações do perfil.');return false}
   });
   return _profileSaveChain;
 }
@@ -1469,7 +1490,9 @@ async function signupFinish(){
     const r = await api('/auth/cadastro',{auth:false, method:'POST', body:{ email:signupDraft.email, senha:signupDraft.pass, username, nomeGuerra:nome, idade, dataNasc, genero, secPergunta, secResposta, pesoKg:peso, alturaCm:altura }});
     setToken(r.token);
     const f=$('#suFoto').files[0];
-    if(f){ try{ const up=await uploadMedia(f); await api('/perfil',{method:'PATCH',body:{fotoUrl:up.url}}); }catch(e){} }
+    let avisoFoto='';
+    if(f){ try{ const up=await uploadMedia(f); await api('/perfil',{method:'PATCH',body:{fotoUrl:up.url,clientId:CLIENT_ID}}); }catch(e){ avisoFoto=' Sua conta foi criada, mas não foi possível salvar a foto: '+(e?.data?.erro||e?.message||'tente novamente no perfil.'); } }
+    if(avisoFoto)toast(avisoFoto,6500);
     toast(`Seja bem-vindo à Batalha, ${nome}. Mantenha o foco no seu objetivo.`);
     await enterApp();
   }catch(e){ if(btn){ btn.disabled=false; btn.textContent='Criar conta'; }
@@ -1636,8 +1659,8 @@ async function solicitarPermissoesIniciais(){
   openSheet(`<div class="permission-onboarding">
     <div style="font-size:44px;margin-bottom:8px">🛡️</div>
     <h3>Preparar o REDZONE</h3>
-    <p class="muted">Autorize uma única vez os recursos usados pelo aplicativo. Depois desta etapa, o REDZONE não volta a interromper você com este pedido.</p>
-    <div class="rowitem"><div style="font-size:25px">🔔</div><div class="txt"><div class="t">Notificações</div><div class="s">Lembretes, mensagens e avisos importantes.</div></div></div>
+    <p class="muted">Escolha se deseja liberar os recursos do aplicativo. Notificações são opcionais e podem ser ativadas depois nas configurações.</p>
+    <div class="rowitem"><div style="font-size:25px">🔔</div><div class="txt"><div class="t">Notificações</div><div class="s">Opcional. Android local no APK; Web Push em navegadores compatíveis.</div></div></div>
     <div class="rowitem"><div style="font-size:25px">📷</div><div class="txt"><div class="t">Câmera</div><div class="s">Fotos e vídeos feitos dentro do aplicativo.</div></div></div>
     <div class="rowitem"><div style="font-size:25px">🎙️</div><div class="txt"><div class="t">Microfone</div><div class="s">Áudios e gravações de vídeo com som.</div></div></div>
     <p class="small muted">O sistema do celular pode mostrar confirmações oficiais de segurança. Se uma permissão for negada, libere-a depois nas configurações do REDZONE.</p>
@@ -1650,7 +1673,7 @@ async function solicitarPermissoesIniciais(){
     try{
       if(window.RedzoneNative?.requestInitialPermissions){
         window.RedzoneNative.requestInitialPermissions();
-        resultado.camera='solicitada'; resultado.microfone='solicitada'; resultado.notificacoes='solicitada';
+        resultado.camera='solicitada'; resultado.microfone='solicitada'; resultado.notificacoes='opcional';
       } else if(navigator.mediaDevices?.getUserMedia){
         const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
         resultado.camera='permitida'; resultado.microfone='permitida';
@@ -1658,11 +1681,8 @@ async function solicitarPermissoesIniciais(){
       }
     }catch(e){ resultado.camera='negada'; resultado.microfone='negada'; }
     try{
-      if(!window.RedzoneNative?.requestInitialPermissions&&'Notification' in window){
-        const p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
-        resultado.notificacoes=p;
-        if(p==='granted'){ S.config.notif=true; await save('config'); subscribePush(); }
-      }
+      // A permissão de notificações é pedida separadamente, quando a pessoa
+      // ativa o recurso nas configurações, e nunca neste pedido de câmera.
     }catch(e){ resultado.notificacoes='negada'; }
     try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify(resultado))}catch(e){}
     S.config.permissionsPrepared=true; await save('config');
@@ -1670,7 +1690,7 @@ async function solicitarPermissoesIniciais(){
     toast(resultado.notificacoes==='granted'&&resultado.camera==='permitida'?'REDZONE pronto. Permissões configuradas. ✅':window.RedzoneNative?'Confirme as permissões nas janelas oficiais do REDZONE.':'Permissões registradas. Você pode alterá-las nas configurações do aparelho.');
   };
 }
-window.redzoneNativePermissionsResult=async(grants)=>{try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify({...grants,em:new Date().toISOString()}))}catch(e){};if((grants?.notifications===true||grants?.POST_NOTIFICATIONS===true)&&S){S.config.notif=true;await save('config')}toast('Permissões do REDZONE atualizadas. ✅')};
+window.redzoneNativePermissionsResult=async(grants)=>{try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify({...grants,em:new Date().toISOString()}))}catch(e){};if(S&&(Object.hasOwn(grants||{},'notifications')||Object.hasOwn(grants||{},'POST_NOTIFICATIONS'))){S.config.notif=grants?.notifications===true||grants?.POST_NOTIFICATIONS===true;await save('config')}toast(S?.config?.notif?'Notificações permitidas no Android. ✅':'O Android não autorizou notificações. Você pode liberar nas configurações do aparelho.')};
 
 async function enterApp(){
   await sincronizarRelogioBrasilia();
@@ -1698,9 +1718,11 @@ async function reconciliarEstadoServidor(){
   if(_reconcileBusy||!S||!authToken||offQueue().length||Date.now()-_reconcileAt<1200)return;
   _reconcileBusy=true;_reconcileAt=Date.now();
   try{
+    const versoesAntes={..._stateVersoes};
     const remoto=await api('/state');
-    Object.entries(remoto||{}).forEach(([chave,valor])=>{const prop=cameMap(chave);if(!prop||valor==null)return;S[prop]=valor;try{localStorage.setItem(userStorageKey('local:'+chave),JSON.stringify(valor))}catch{}});
-    try{localStorage.setItem(userStorageKey('cache:st'),JSON.stringify(remoto))}catch{}
+    const cacheSeguro={...(remoto||{})};
+    Object.entries(remoto||{}).forEach(([chave,valor])=>{const prop=cameMap(chave);if(!prop||valor==null)return;if(_storeWriteChains[chave]||offQueue().some(item=>item.chave===chave)||Number(_stateVersoes[chave]||0)!==Number(versoesAntes[chave]||0)){cacheSeguro[chave]=S[prop];return;}if(chave==='rotina:dias')valor=mergeRotinaDiasLocal(S.rotinaDias,valor);S[prop]=valor;try{localStorage.setItem(userStorageKey('local:'+chave),JSON.stringify(valor))}catch{}});
+    try{localStorage.setItem(userStorageKey('cache:st'),JSON.stringify(cacheSeguro))}catch{}
     if(activeTab&&_syncPodeRender())go(activeTab);
   }catch(e){}finally{_reconcileBusy=false;}
 }
@@ -1789,19 +1811,41 @@ function renderInicio(){
     <div class="section-title">Resumo de hoje</div>
     ${resumoHojeHTML()}
 
+    <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <span>Contadores de tempo</span>
+      <button class="btn sm" id="addData">＋ Nova contagem</button>
+    </div>
+    <p class="small muted">Acompanhe quanto tempo passou desde suas datas especiais e veja também quanto falta para as próximas.</p>
+    <div id="contadoresBox"></div>
     <div class="section-title" style="display:flex;align-items:center;justify-content:space-between">
-      <span>Datas importantes e aniversários</span>
-      <button class="btn sm" id="addData">＋ Adicionar</button>
+      <span>Agenda · próximas datas e aniversários</span>
+      <button class="btn sm ghost" id="addAgendaData">＋ Adicionar</button>
     </div>
     <div id="agendaBox"></div>
   `;
   $('#patenteBtn').onclick=patenteSheet;
   $('#addData').onclick=()=>dataSheet(null);
+  $('#addAgendaData').onclick=()=>dataSheet(null);
   $('#xpPill').onclick=xpHistoricoSheet;
   const fotoInicio=$('[data-view-own-photo]',$('#scr-inicio')); if(fotoInicio){ fotoInicio.onclick=verFotoPerfil; fotoInicio.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();verFotoPerfil();}}; }
   $$('#scr-inicio [data-bio]').forEach(c=>c.onclick=()=>{ if(c.dataset.bio==='idade') aniversarioUserSheet(); else pesoRelatorioSheet(); });
   $$('#scr-inicio [data-detalhe]').forEach(c=>c.onclick=()=>{const destino={treino:'treinos',estudo:'estudos',rotina:'rotina',agua:'alimentacao'}[c.dataset.detalhe];if(destino)go(destino)});
-  renderAgenda();
+  renderContadores(); renderAgenda();
+}
+function idadeCalendario(inicio,fim){
+  const [y,m,d]=inicio.split('-').map(Number),[Y,M,D]=fim.split('-').map(Number);
+  let meses=(Y-y)*12+(M-m); const ancora=new Date(y,m-1,d); ancora.setMonth(ancora.getMonth()+meses);
+  if(ancora.getDate()!==d) ancora.setDate(0);
+  if(ancora>new Date(Y,M-1,D)){meses--;ancora.setFullYear(y, m-1, d);ancora.setMonth(ancora.getMonth()+meses);if(ancora.getDate()!==d)ancora.setDate(0);}
+  const dias=Math.round((new Date(Y,M-1,D)-ancora)/86400000);
+  return {anos:Math.floor(meses/12),meses:meses%12,dias,totalDias:Math.round((new Date(Y,M-1,D)-new Date(y,m-1,d))/86400000)};
+}
+function renderContadores(){
+  const box=$('#contadoresBox');if(!box)return;
+  const hoje=todayISO(),itens=(S.datas||[]).filter(x=>x.contador===true||x.tipoContador==='desde').sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  if(!itens.length){box.innerHTML='<div class="card muted small">Nenhum contador ainda. Adicione uma data especial e marque “Contar tempo desde esta data”.</div>';return;}
+  box.innerHTML=itens.map(it=>{const futuro=it.data>hoje,base=futuro?hoje:it.data,fim=futuro?it.data:hoje,v=idadeCalendario(base,fim),partes=[];if(v.anos)partes.push(`${v.anos} ${v.anos===1?'ano':'anos'}`);if(v.meses)partes.push(`${v.meses} ${v.meses===1?'mês':'meses'}`);partes.push(`${v.dias} ${v.dias===1?'dia':'dias'}`);return `<button class="rowitem contador-card" data-contador-edit="${esc(it.id)}" style="width:100%;text-align:left;cursor:pointer"><span class="contador-ico">${it.tipo==='aniversario'?'🎂':'⏳'}</span><span class="txt"><span class="t">${esc(it.nome)}</span><span class="s">${futuro?'Faltam':'Há'} ${partes.join(', ')} · ${v.totalDias.toLocaleString('pt-BR')} ${futuro?'dias até a data':'dias no total'}</span><span class="small muted">Desde ${new Date(it.data+'T12:00:00').toLocaleDateString('pt-BR')}</span></span><span class="contador-total">${v.totalDias.toLocaleString('pt-BR')}<small>dias</small></span></button>`;}).join('');
+  $$('[data-contador-edit]',box).forEach(b=>b.onclick=()=>dataSheet(b.dataset.contadorEdit));
 }
 // clicar na idade → quanto falta pro aniversário do usuário
 function aniversarioUserSheet(){
@@ -1994,6 +2038,7 @@ function dataSheet(id){
         <option value="mes" ${rep0==='mes'?'selected':''}>Todo mês</option>
         <option value="ano" ${rep0==='ano'?'selected':''}>Todo ano</option>
       </select></div>
+    <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="dtContador" ${it.contador===true||it.tipoContador==='desde'?'checked':''} style="width:22px;height:22px"><div class="txt"><div class="t">Contar tempo desde esta data</div><div class="s">Mostra anos, meses, dias e total de dias no Início.</div></div></label>
     <div class="section-title" style="margin-top:14px">Me avise</div>
     <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="avM" ${av.m!==false?'checked':''} style="width:22px;height:22px"><div class="txt"><div class="t">1 mês antes</div></div></label>
     <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="avS" ${av.s!==false?'checked':''} style="width:22px;height:22px"><div class="txt"><div class="t">1 semana antes</div></div></label>
@@ -2012,15 +2057,16 @@ function dataSheet(id){
     const obj={
       id: edit?id:uid(),
       nome, tipo:$('#dtTipo').value, data, repete:rep, recorrente:(rep!=='nao'),
+      contador:$('#dtContador').checked,
       anoBase: Number(String(data).split('-')[0])||null,
       avisos:{ m:$('#avM').checked, s:$('#avS').checked, d:$('#avD').checked, dia:$('#avDia').checked },
     };
     if(edit){ const i=S.datas.findIndex(x=>x.id===id); if(i>=0) S.datas[i]=obj; else S.datas.push(obj); }
     else S.datas.push(obj);
-    await save('datas'); closeSheet(); toast('Data salva.'); renderAgenda();
+    await save('datas'); closeSheet(); toast('Data salva.'); renderAgenda(); renderContadores();
   };
   if(edit) $('#dtDel').onclick=async()=>{
-    S.datas=S.datas.filter(x=>x.id!==id); await save('datas'); closeSheet(); toast('Data removida.'); renderAgenda();
+    S.datas=S.datas.filter(x=>x.id!==id); await save('datas'); closeSheet(); toast('Data removida.'); renderAgenda(); renderContadores();
   };
 }
 
@@ -2795,7 +2841,7 @@ function renderEstudos(){
     <h2 class="section-title">Relatório</h2>
     <div id="estRelatorio"></div>
   `;
-  $$('#estDays .day').forEach(c=>c.onclick=()=>{ const dia=c.dataset.d; if(!podeExecutarDia(dia,true,'ESTUDOS')) return; estudoDiaSel=dia; $$('#estDays .day').forEach(x=>x.classList.toggle('sel',x.dataset.d===estudoDiaSel)); renderEstudoDia(); });
+  $$('#estDays .day').forEach(c=>c.onclick=()=>{ const dia=c.dataset.d; if(!edit&&!podeExecutarDia(dia,true,'ESTUDOS')) return; estudoDiaSel=dia; $$('#estDays .day').forEach(x=>x.classList.toggle('sel',x.dataset.d===estudoDiaSel)); renderEstudoDia(); });
   if(edit) $('#addMateria').onclick=()=>editMateriaSheet(null);
   renderEstudoDia(); renderPrevisaoEstudo(); renderMaterias(); renderRelatorio('estRelatorio','estudo');
 }
@@ -2874,7 +2920,7 @@ function renderEstudoDia(){
   $('#estDia').innerHTML=h;
   ativarMiniaturasRegistro($('#estDia'));
   if(edit){ $('#setDayMat').onclick=()=>setDayMateriasSheet(d);
-    $$('#estDia [data-redomat]').forEach(b=>b.onclick=()=>{ if(!podeExecutarDia(d)) return; escolherGrupoEstudo(d,b.dataset.redomat); }); }
+    $$('#estDia [data-redomat]').forEach(b=>b.onclick=()=>{ escolherGrupoEstudo(d,b.dataset.redomat); }); }
   $$('#estDia [data-startmat]').forEach(b=>b.onclick=()=>{ if(!podeExecutarDia(d)) return; escolherGrupoEstudo(d,b.dataset.startmat); });
 }
 function escolherGrupoEstudo(d,mid){
@@ -3243,8 +3289,13 @@ function renderAlimentacao(){
   renderAlimDia(); renderAlimAnalise(); renderAlimPeso(); renderGraficoAgua();
   renderAlimHistGrafico(); renderAlimRelatorio();
 }
-function renderGraficoAgua(){const box=$('#aguaGraf');if(!box)return;const dias=Object.entries(S.agua||{}).filter(([,v])=>Number(v)>0).sort(([a],[b])=>a.localeCompare(b)).slice(-14);if(!dias.length){box.innerHTML='<div class="card muted small">Nenhum consumo registrado ainda. Seus dados reais aparecerão aqui.</div>';return;}const max=Math.max(S.profile.metaAgua||1,...dias.map(([,v])=>Number(v)||0));box.innerHTML=`<div class="card"><div class="report-bars water-bars">${dias.map(([d,v])=>`<div class="bar" style="height:${Math.max(6,Math.round(Number(v)/max*120))}px;background:linear-gradient(180deg,var(--accent2),var(--accent))"><b>${v}ml</b><span>${d.slice(8,10)}/${d.slice(5,7)}</span></div>`).join('')}</div><p class="small muted">Consumo de água realmente registrado por dia.</p></div>`;}
-function renderAlimHistGrafico(){
+function renderGraficoAgua(){
+  const box=$('#aguaGraf');if(!box)return;
+  const dias=Object.entries(S.agua||{}).filter(([,v])=>Number(v)>0).sort(([a],[b])=>a.localeCompare(b)).slice(-14);
+  if(!dias.length){box.innerHTML='<div class="card muted small">Nenhum consumo registrado ainda. Seus dados reais aparecerão aqui.</div>';return;}
+  const max=Math.max(Number(S.profile.metaAgua)||1,...dias.map(([,v])=>Number(v)||0));
+  box.innerHTML=`<div class="card"><div class="water-chart-scroll"><div class="report-bars water-bars">${dias.map(([d,v])=>`<div class="bar" title="${d.slice(8,10)}/${d.slice(5,7)}: ${Number(v).toLocaleString('pt-BR')} ml" style="height:${Math.max(6,Math.round(Number(v)/max*118))}px;background:linear-gradient(180deg,var(--accent2),var(--accent))"><b>${Number(v).toLocaleString('pt-BR')}</b><span>${d.slice(8,10)}/${d.slice(5,7)}</span></div>`).join('')}</div></div><p class="small muted">Consumo de água realmente registrado por dia. Deslize para ver todo o histórico.</p></div>`;
+}function renderAlimHistGrafico(){
   const box=$('#alimHistGraf'); if(!box) return;
   const hist=(S.alimHist&&S.alimHist.hist)||[];
   if(!hist.length){ box.innerHTML='<p class="muted small">Ao terminar a primeira semana, o histórico de alimentação saudável × ruim será criado automaticamente.</p>'; return; }
@@ -3512,17 +3563,36 @@ function diaStatusRotina(iso){
 function isoLocalDoInstante(valor){const d=new Date(Number(valor));if(!Number.isFinite(d.getTime()))return '';const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),v=t=>p.find(x=>x.type===t)?.value||'';return `${v('year')}-${v('month')}-${v('day')}`;}
 function atividadeConcluidaNaData(a,iso){if(!a?.done)return false;if(a.doneDate)return a.doneDate===iso;const instante=Number(a.doneAt||a.updatedAt||0);return instante>0&&isoLocalDoInstante(instante)===iso;}
 function definirConclusaoAtividade(a,feito,iso=todayISO()){a.done=!!feito;a.updatedAt=Date.now()+(typeof _serverClockOffset==='number'?_serverClockOffset:0);if(feito){a.doneDate=iso;a.doneAt=a.updatedAt}else{delete a.doneDate;delete a.doneAt}}
+async function salvarConclusaoAtividadeRotina(a,feito,iso=todayISO()){
+  const filaAnterior=_storeWriteChains['rotina:dias']||Promise.resolve();
+  const operacao=filaAnterior.catch(()=>{}).then(async()=>{
+    const resposta=await api('/state/rotina/conclusao',{method:'POST',body:{data:iso,id:a.id,feito:!!feito,clientId:CLIENT_ID}});
+    if(!resposta?.ok||!resposta.valor)throw new Error('O servidor não confirmou a marcação.');
+     S.rotinaDias=resposta.valor;_stateVersoes['rotina:dias']=Number(resposta.versao||_stateVersoes['rotina:dias']||0);
+    try{localStorage.setItem(userStorageKey('local:rotina:dias'),JSON.stringify(resposta.valor));const k=userStorageKey('cache:st'),cache=JSON.parse(localStorage.getItem(k)||'{}');cache['rotina:dias']=resposta.valor;localStorage.setItem(k,JSON.stringify(cache));}catch{}
+    if(Number.isFinite(resposta.xp))S.profile.xp=resposta.xp;
+    if(iso===todayISO()){atualizaRotinaHist(false);await save('rotina:hist');}
+    return resposta;
+  });
+  _storeWriteChains['rotina:dias']=operacao;
+  operacao.finally(()=>{if(_storeWriteChains['rotina:dias']===operacao)delete _storeWriteChains['rotina:dias']}).catch(()=>{});
+  try{return await operacao}catch(e){
+    console.error('Falha ao salvar conclusão da rotina',e);
+    try{const atual=await Store.get('rotina:dias');if(atual&&typeof atual==='object')S.rotinaDias=atual;if(iso===todayISO())atualizaRotinaHist(false);}catch{}
+    throw e;
+  }
+}
 function rotinaDoDia(iso=todayISO()){
   return ordenarAtividadesRotina((S.rotinaDias&&S.rotinaDias[iso])||[]);
 }
 function ordenarAtividadesRotina(lista){return [...lista].map((a,i)=>({a,i})).sort((x,y)=>{const a=x.a,b=y.a;if(a.hora&&b.hora)return a.hora.localeCompare(b.hora);if(a.hora)return -1;if(b.hora)return 1;return Number(a.ordemLivre??x.i)-Number(b.ordemLivre??y.i);}).map(x=>x.a);}
-function atualizaRotinaHist(){
+function atualizaRotinaHist(salvar=true){
   const lista=rotinaDoDia(todayISO());
   const total=lista.length;
   const done=lista.filter(r=>atividadeConcluidaNaData(r,todayISO())).length;
   if(!S.rotinaHist) S.rotinaHist={};
   S.rotinaHist[todayISO()]={done,total};
-  save('rotina:hist');
+  if(salvar) save('rotina:hist');
 }
 let rotCalY=null, rotCalM=null;   // mês/ano em exibição no calendário da rotina
 function renderCalendarioRotina(){
@@ -3720,7 +3790,7 @@ function diaRotinaSheet(iso){
   }
   openSheet(sheet);
   ativarCampoHorario('actHora');
-  $$('#sheet [data-actchk]').forEach(b=>b.onclick=async()=>{ if(!podeMarcar) return toast(iso<hoje?'⛔ O passado já fechou. Disciplina se prova hoje.':'⛔ Sem atalhos: essa atividade só vale quando o dia chegar.'); const a=(S.rotinaDias[iso]||[]).find(x=>x.id===b.dataset.actchk); if(a){ definirConclusaoAtividade(a,!atividadeConcluidaNaData(a,iso),iso); await save('rotina:dias'); if(iso===hoje){ atualizaRotinaHist(); renderRotinaList(); manageSiren(); } diaRotinaSheet(iso); renderCalendarioRotina(); } });
+  $$('#sheet [data-actchk]').forEach(b=>b.onclick=async()=>{ if(!podeMarcar) return toast(iso<hoje?'⛔ O passado já fechou. Disciplina se prova hoje.':'⛔ Sem atalhos: essa atividade só vale quando o dia chegar.'); const a=(S.rotinaDias[iso]||[]).find(x=>x.id===b.dataset.actchk); if(a&&b.dataset.saving!=='1'){b.dataset.saving='1';b.disabled=true;const feito=!atividadeConcluidaNaData(a,iso);definirConclusaoAtividade(a,feito,iso);if(iso===hoje)atualizaRotinaHist(false);try{await salvarConclusaoAtividadeRotina(a,feito,iso)}catch(e){toast(e.message||'Não foi possível salvar a marcação.')}finally{delete b.dataset.saving}if(iso===hoje){renderRotinaList();manageSiren();}diaRotinaSheet(iso);renderCalendarioRotina();} });
   if(editable){
     $('#actRep').onchange=()=>$('#actRepXWrap').style.display=$('#actRep').value==='x'?'block':'none';
     $('#actAddVarios').onclick=()=>adicionarAtividadeDiasSheet([iso]);
@@ -3768,7 +3838,7 @@ function renderRotinaList(){
       ${!done?`<button class="pencil" data-toghmedia="${r.id}" aria-label="Concluir com foto ou vídeo" title="Concluir com mídia">📷</button>`:''}
       ${edit?`<button class="pencil" data-edh="${r.id}">✏️</button><button class="pencil" data-delh="${r.id}">🗑️</button>`:''}
     </div>`; }).join('') : `<p class="muted small">Sem hábitos. ${edit?'Adicione (ex: Tomar banho 06:30).':'Ative o modo edição pra montar.'}</p>`;
-  $$('#rotinaList [data-togh]').forEach(b=>b.onclick=()=>{ const r=(S.rotinaDias[hoje]||[]).find(x=>x.id===b.dataset.togh); if(!r) return; definirConclusaoAtividade(r,!atividadeConcluidaNaData(r,hoje),hoje); atualizaRotinaHist(); renderRotinaList(); manageSiren(); if($('#rotinaCal')) renderCalendarioRotina(); save('rotina:dias'); });
+  $$('#rotinaList [data-togh]').forEach(b=>b.onclick=async()=>{ const r=(S.rotinaDias[hoje]||[]).find(x=>String(x.id)===String(b.dataset.togh)); if(!r||b.dataset.saving==='1') return; b.dataset.saving='1'; b.disabled=true;b.setAttribute('aria-busy','true');const feito=!atividadeConcluidaNaData(r,hoje);definirConclusaoAtividade(r,feito,hoje); atualizaRotinaHist(false); try{ await salvarConclusaoAtividadeRotina(r,feito,hoje); }catch(e){toast(e.message||'Não foi possível salvar a marcação.')}finally{ if(b.isConnected){delete b.dataset.saving;b.disabled=false;b.removeAttribute('aria-busy');} } manageSiren(); if($('#rotinaCal')) renderCalendarioRotina(); renderRotinaList(); });
   $$('#rotinaList [data-toghmedia]').forEach(b=>b.onclick=()=>{const r=(S.rotinaDias[hoje]||[]).find(x=>x.id===b.dataset.toghmedia);if(!r)return;const input=document.createElement('input');input.type='file';input.accept='image/*,video/*';input.onchange=async()=>{const f=input.files?.[0];if(!f)return;toast('Enviando registro…');try{const up=await uploadMedia(f);r.provaUrl=up.url;r.provaTipo=up.tipo;definirConclusaoAtividade(r,true,hoje);atualizaRotinaHist();renderRotinaList();manageSiren();if($('#rotinaCal'))renderCalendarioRotina();await save('rotina:dias');toast('Atividade concluída com mídia. ✅')}catch(e){toast(e.message||'Não foi possível enviar a mídia.')}};input.click()});
   ativarOrdenacaoRotinaSemHorario(hoje);
   if(edit){
@@ -3993,8 +4063,13 @@ async function renderBatalha(){
   if(respostas[1].status==='fulfilled') feed=respostas[1].value;
   if(respostas[2].status==='fulfilled') notif=respostas[2].value;
   if(respostas[3].status==='fulfilled') dmN=respostas[3].value;
-  _feedPostedUrls=new Set(respostas[4].status==='fulfilled'?respostas[4].value:feed.filter(p=>p.usuarioId===S.profile?.id||p.usuario?.id===S.profile?.id).map(p=>p.midiaUrl).filter(Boolean));
-  _storyGroups=respostas[5].status==='fulfilled'?respostas[5].value:(recordsStories().length?[{usuario:{id:S.profile?.id,nomeGuerra:S.profile?.nome,fotoUrl:S.profile?.foto,genero:S.profile?.genero},items:recordsStories()}]:[]);
+  // Endpoints podem responder vazio ou com envelope {items:[]} em instalações antigas.
+  // Normalize antes de iterar para uma resposta válida não deixar a aba inteira em branco.
+  const urlsFeed=respostas[4].status==='fulfilled'?respostas[4].value:null;
+  const urlsFallback=Array.isArray(feed)?feed.filter(p=>p.usuarioId===S.profile?.id||p.usuario?.id===S.profile?.id).map(p=>p.midiaUrl).filter(Boolean):[];
+   _feedPostedUrls=new Set(Array.isArray(urlsFeed)?urlsFeed:Array.isArray(urlsFeed?.urls)?urlsFeed.urls:urlsFallback);
+  const stories=respostas[5].status==='fulfilled'?respostas[5].value:null;
+  _storyGroups=Array.isArray(stories)?stories:(Array.isArray(stories?.items)?stories.items:(recordsStories().length?[{usuario:{id:S.profile?.id,nomeGuerra:S.profile?.nome,fotoUrl:S.profile?.foto,genero:S.profile?.genero},items:recordsStories()}]:[]));
   const badge = notif.naoLidas>0 ? `<span class="notif-badge">${notif.naoLidas>9?'9+':notif.naoLidas}</span>` : '';
   const dmBadge = dmN.naoLidas>0 ? `<span class="notif-badge">${dmN.naoLidas>9?'9+':dmN.naoLidas}</span>` : '';
   $('#scr-batalha').innerHTML=`
@@ -4669,9 +4744,9 @@ function fotoSheet(){
     ${temFoto?`<button class="btn ghost" id="fsRemover" style="margin-top:10px">🗑️ Remover foto${temPadrao?' (volta pro padrão)':''}</button>`
              :`<p class="small muted" style="margin-top:12px">${temPadrao?'Você está usando a foto padrão do seu gênero.':'Sem foto ainda.'}</p>`}`);
   $('#fsTrocar').onclick=()=>{ const inp=$('#capGallery'); inp.value=''; inp.onchange=async()=>{ const f=inp.files[0]; if(!f)return;
-    toast('Enviando foto…');
-    try{ const up=await uploadMedia(f); S.profile.foto=up.url; await api('/perfil',{method:'PATCH',body:{fotoUrl:up.url}}); closeSheet(); renderPerfil(); toast('Foto atualizada.'); }
-    catch(e){ toast('Falha ao enviar a foto.'); } }; inp.click(); };
+    const anterior=S.profile.foto;toast('Enviando foto…');
+    try{ const up=await uploadMedia(f); const r=await api('/perfil',{method:'PATCH',body:{fotoUrl:up.url,clientId:CLIENT_ID}}); S.profile.foto=r?.usuario?.fotoUrl??up.url; closeSheet(); renderPerfil(); toast('Foto atualizada.'); }
+    catch(e){ S.profile.foto=anterior; toast(e?.data?.erro||e?.message||'Falha ao enviar a foto.'); } }; inp.click(); };
   const rm=$('#fsRemover'); if(rm) rm.onclick=async()=>{
     try{ S.profile.foto=null; await api('/perfil',{method:'PATCH',body:{fotoUrl:null}}); closeSheet(); renderPerfil();
       toast(avatarPadrao(S.profile.genero)?'Foto removida — voltou pro padrão do gênero. 🪖':'Foto removida.'); }
@@ -4750,7 +4825,7 @@ function renderPerfilConfig(){
     </div>`;
   $('#cfEdit').onchange=e=>{ S.config.editMode=e.target.checked; save('config'); toast(e.target.checked?'Modo edição ON':'Modo edição OFF'); };
   $('#cfPriv').onchange=async e=>{ S.profile.privado=e.target.checked; try{ await api('/perfil',{method:'PATCH',body:{privado:e.target.checked}}); toast(e.target.checked?'Perfil agora é privado.':'Perfil agora é público.'); }catch(err){ toast('Falha ao salvar.'); } };
-  $('#cfNotif').onchange=async e=>{if(!e.target.checked){S.config.notif=false;await save('config');return}if(window.RedzoneNative?.requestInitialPermissions){window.RedzoneNative.requestInitialPermissions();S.config.notif=true;await save('config');return toast('Notificações nativas ligadas.')}if(!('Notification'in window)){e.target.checked=false;S.config.notif=false;await save('config');return toast('Este aparelho não oferece notificações.')}const perm=await Notification.requestPermission();if(perm!=='granted'){e.target.checked=false;S.config.notif=false;await save('config');toast('Notificações continuam desligadas. Autorize nas configurações do REDZONE no aparelho.');return}S.config.notif=true;await save('config');subscribePush();toast('Notificações ligadas.')};
+  $('#cfNotif').onchange=async e=>{if(!e.target.checked){S.config.notif=false;await save('config');if(window.RedzoneNative?.syncReminders)window.RedzoneNative.syncReminders('[]');return}if(window.RedzoneNative?.requestNotificationPermission){e.target.checked=!!S.config.notif;window.RedzoneNative.requestNotificationPermission();return toast('Confirme a permissão na janela do Android.')}if(!('Notification'in window)){e.target.checked=false;S.config.notif=false;await save('config');return toast('Este aparelho não oferece notificações.')}const perm=await Notification.requestPermission();if(perm!=='granted'){e.target.checked=false;S.config.notif=false;await save('config');toast('Notificações continuam desligadas. Autorize nas configurações do aparelho.');return}S.config.notif=true;await save('config');subscribePush();toast('Notificações ligadas.')};
   $('#cfTry').onchange=async e=>{ S.config.tryHard=e.target.checked; if(e.target.checked&&'Notification' in window&&Notification.permission!=='granted'){ const perm=await Notification.requestPermission(); if(perm==='granted'){ S.config.notif=true; subscribePush(); toast('Try Hard e notificações autorizados.'); } else toast('Try Hard ligado, mas o celular bloqueou as notificações. Autorize nas configurações do REDZONE no aparelho.'); } save('config'); startTryHard(); };
   $('#cfSomNotif').onclick=somNotificacaoSheet;
   $('#cfTryOpts').onclick=tryHardOpcoesSheet;
@@ -4763,8 +4838,12 @@ function renderPerfilConfig(){
 }
 function centralNotificacoesSheet(){
   const ativo=!!S.config?.notif,nativo=!!window.RedzoneNative;
-  openSheet(`<h3>🛰️ Central de notificações</h3><div class="card"><div class="h">Status</div><p style="color:${ativo?'var(--ok)':'var(--accent2)'};font-weight:900">${ativo?'● ATIVAS':'● DESATIVADAS'}</p><p class="small muted">${nativo?'Entrega nativa do Android preparada. Os avisos não vistos permanecem na barra de notificações.':'Entrega pelo navegador/PWA. Autorize este site nas configurações do aparelho.'}</p></div><div class="card"><div class="h">Cobertura atual</div>${[['⏰','Alarmes e rotina'],['🏋️','Treinos e plano diário'],['📚','Estudos e conteúdos'],['🍽️','Refeições e água'],['💳','Contas e vencimentos'],['🎖️','XP e patente'],['💬','Mensagens e Batalha'],['📅','Datas importantes']].map(x=>`<div class="rowitem"><div style="font-size:22px">${x[0]}</div><div class="txt"><div class="t">${x[1]}</div><div class="s">Cobertura automática ativa quando houver algo relevante.</div></div><span style="color:var(--ok)">✓</span></div>`).join('')}</div><button class="btn" id="notifTeste" style="width:100%">🔔 Enviar notificação de teste</button>`);
-  $('#notifTeste').onclick=()=>{if(!S.config.notif)return toast('Ative as notificações primeiro.');notify('REDZONE — Teste concluído','Sua central de notificações está funcionando.','inicio',true);toast('Notificação de teste enviada.')};
+  openSheet(`<h3>🛰️ Central de notificações</h3><div class="card"><div class="h">Status</div><p style="color:${ativo?'var(--ok)':'var(--accent2)'};font-weight:900">${ativo?'● ATIVAS':'● DESATIVADAS'}</p><p class="small muted">${nativo?'Avisos locais são entregues pelo Android quando a permissão está liberada.':'Avisos locais são entregues pelo navegador quando este permite notificações.'}</p><p id="pushDeviceStatus" class="small muted">Verificando entrega com o aplicativo fechado…</p></div><div class="card"><div class="h">O que é verificado</div><div class="small muted">O teste local valida a permissão deste aparelho. O teste de aplicativo fechado envia um Web Push pelo servidor para uma inscrição deste navegador. A disponibilidade varia conforme o suporte do navegador.</div></div><button class="btn" id="notifTesteLocal" style="width:100%">🔔 Testar aviso neste aparelho</button><button class="btn ghost" id="notifTestePush" style="width:100%;margin-top:8px">📨 Testar com o app fechado</button>`);
+  const status=$('#pushDeviceStatus'),btnPush=$('#notifTestePush');
+  if(nativo){status.textContent='Este APK usa notificações locais do Android. O servidor ainda não registra uma inscrição nativa de push para este aparelho; o teste fechado abaixo não valida o APK.';btnPush.disabled=true;btnPush.title='Push remoto nativo precisa de integração Firebase/FCM no APK.';}
+  else api('/push/status').then(r=>{status.textContent=r.pronto?`Push de navegador ativo em ${r.dispositivos} dispositivo(s).`:`Push em segundo plano não está pronto (${r.dispositivos||0} dispositivo(s) inscrito(s)).`}).catch(()=>{status.textContent='Não foi possível consultar o status do push no servidor.'});
+  $('#notifTesteLocal').onclick=()=>{if(!S.config.notif)return toast('Ative as notificações primeiro.');if(notify('REDZONE — Teste local','Este aparelho aceitou a solicitação de notificação.','inicio',true))toast('Solicitação de aviso local enviada ao aparelho.');else toast('O aparelho não aceitou a notificação. Verifique a permissão nas configurações.')};
+  btnPush.onclick=async()=>{btnPush.disabled=true;try{const r=await api('/push/test',{method:'POST'});status.textContent=`Teste de push aceito pelo servidor. Deve chegar em cerca de ${r.emSegundos||8} segundos; feche o app e aguarde.`;toast('Servidor agendou o Web Push. Feche o app e aguarde.')}catch(e){status.textContent=e?.data?.erro||e?.message||'Falha ao solicitar o Web Push.';toast(status.textContent,5000)}finally{btnPush.disabled=false}};
 }
 function widgetsSheet(){
   const nativo=!!window.RedzoneNative?.pinWidget;
@@ -4852,7 +4931,7 @@ function renderPerfilTemas(){
 /* =========================================================================
    NOTIFICAÇÕES / TRY HARD
 ========================================================================= */
-function notify(title,body,alvo,comSom){if(!S?.config?.notif)return;let exibida=false;if(document.visibilityState==='visible'){toast(`${title}: ${body}`,3500);exibida=true}const tema=THEMES.find(x=>x.id===(S.profile?.tema||'red'))||THEMES[0],cat=alvo==='treinos'?'training':alvo==='estudos'?'study':alvo==='alimentacao'?'food':alvo==='financas'?'finance':alvo==='rotina'?'routine':String(alvo||'').startsWith('#dm')?'social':'system',url=String(alvo||'inicio').startsWith('#')?`/rotina/${alvo}`:`/rotina/#tab=${alvo||'inicio'}`;if(window.RedzoneNative?.showNotification){try{window.RedzoneNative.showNotification(JSON.stringify({title,body,category:cat,url,label:'REDZONE',tag:`local-${cat}-${Date.now()}`,bg:tema.bg,accent:tema.a2}));exibida=true}catch{}}else if('Notification'in window&&Notification.permission==='granted'){try{const n=new Notification(title,{body,icon:'icon-192.png?v=117',badge:'icon-192.png?v=117',requireInteraction:true});exibida=true;n.onclick=()=>{try{window.focus()}catch{}try{if(alvo){if(alvo[0]==='#'){location.hash=alvo;if(typeof handleDeepLink==='function')handleDeepLink()}else go(alvo)}}catch{}n.close()}}catch{}}if(comSom&&exibida)tocarSomNotif()}
+function notify(title,body,alvo,comSom){if(!S?.config?.notif)return false;let exibida=false;if(document.visibilityState==='visible')toast(`${title}: ${body}`,3500);const tema=THEMES.find(x=>x.id===(S.profile?.tema||'red'))||THEMES[0],cat=alvo==='treinos'?'training':alvo==='estudos'?'study':alvo==='alimentacao'?'food':alvo==='financas'?'finance':alvo==='rotina'?'routine':String(alvo||'').startsWith('#dm')?'social':'system',url=String(alvo||'inicio').startsWith('#')?`/rotina/${alvo}`:`/rotina/#tab=${alvo||'inicio'}`;if(window.RedzoneNative?.showNotification){try{exibida=window.RedzoneNative.showNotification(JSON.stringify({title,body,category:cat,url,label:'REDZONE',tag:`local-${cat}-${Date.now()}`,bg:tema.bg,accent:tema.a2}))===true}catch{}}else if('Notification'in window&&Notification.permission==='granted'){try{const n=new Notification(title,{body,icon:'icon-192.png?v=117',badge:'icon-192.png?v=117',requireInteraction:true});exibida=true;n.onclick=()=>{try{window.focus()}catch{}try{if(alvo){if(alvo[0]==='#'){location.hash=alvo;if(typeof handleDeepLink==='function')handleDeepLink()}else go(alvo)}}catch{}n.close()}}catch{}}if(comSom&&exibida)tocarSomNotif();return exibida}
 function tryOpts(){ if(!S.config.tryOpts) S.config.tryOpts={som:'alarme', vibrar:true, intervaloS:20, treguaS:60, somNotif:true}; return S.config.tryOpts; }
 const NOTIF_CATS=[['mensagens','Mensagens'],['lembretes','Lembretes'],['social','Curtidas e comentários'],['sistema','Avisos do REDZONE']];
 const SOM_NOTIF_PRESETS=[['sino','Sino padrão'],['suave','Toque suave'],['alerta','Alerta claro'],['duplo','Toque duplo'],['silencioso','Sem som']];

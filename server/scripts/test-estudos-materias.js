@@ -80,5 +80,7 @@ assert.match(html, /function snapshotMateriaEstrutura\(\)/, 'O rascunho deve gua
 assert.match(html, /materiaEstrutura:snapshotMateriaEstrutura\(\)/, 'A hierarquia precisa ser persistida junto ao rascunho automático');
 assert.match(html, /item\.parentId\|\|''/, 'A recuperação deve restaurar o vínculo de cada subassunto com seu pai');
 assert.match(html, /new MutationObserver\(registrar\)/, 'Adicionar ou remover nós deve atualizar o rascunho mesmo sem digitação posterior');
+assert.match(html, /if\(!edit&&!podeExecutarDia\(dia,true,'ESTUDOS'\)\)/, 'O modo de edição precisa permitir selecionar os outros dias para planejar matérias');
+assert.match(html, /if\(!podeExecutarDia\(sess\.dia\)\) return closeSheet\(\)/, 'A edição de dias passados/futuros não pode liberar execução retroativa ou antecipada de sessões');
 
 console.log('ESTUDOS_MATERIAS_TEST=OK');

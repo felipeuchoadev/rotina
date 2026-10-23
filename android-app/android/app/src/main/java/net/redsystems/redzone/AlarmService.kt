@@ -21,10 +21,12 @@ import org.json.JSONObject
 class AlarmService : Service() {
     private var player: MediaPlayer? = null; private var vibrator: Vibrator? = null
     private val handler=Handler(Looper.getMainLooper())
-    @Volatile private var stopRequested=false
+    private var stopRequested: Boolean
+        get()=AlarmRuntimeState.stopRequested
+        set(value){AlarmRuntimeState.stopRequested=value}
     override fun onCreate() { super.onCreate(); createChannel() }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) { stopAlarm(); return START_NOT_STICKY }
+        if (intent?.action == ACTION_STOP) { if (AlarmRuntimeState.active) stopAlarm() else stopSelf(startId); return START_NOT_STICKY }
         val raw = intent?.getStringExtra("alarm") ?: return START_NOT_STICKY
         val alarm = runCatching { JSONObject(raw) }.getOrElse { stopAlarm(); return START_NOT_STICKY }
         val snoozes = intent.getIntExtra("snoozes", 0)
@@ -64,4 +66,4 @@ class AlarmService : Service() {
     companion object { const val CHANNEL="redzone_alarms_v1";const val ACTION_STOP="net.redsystems.redzone.STOP_ALARM";const val NOTIFICATION_ID=7001;const val MAX_RING_MS=10*60_000L }
 }
 
-object AlarmRuntimeState{@Volatile var active=false}
+object AlarmRuntimeState{@Volatile var active=false;@Volatile var stopRequested=false}

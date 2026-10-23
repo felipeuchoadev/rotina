@@ -28,6 +28,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.util.Log
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -55,6 +56,10 @@ class MainActivity : ComponentActivity() {
     private val initialPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         val payload = grants.entries.joinToString(",") { "\"${it.key.substringAfterLast('.')}\":${it.value}" }
         webView.post { webView.evaluateJavascript("window.redzoneNativePermissionsResult?.({$payload})", null) }
+    }
+
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        webView.post { webView.evaluateJavascript("window.redzoneNativePermissionsResult?.({notifications:$granted,POST_NOTIFICATIONS:$granted})", null) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,8 +111,25 @@ class MainActivity : ComponentActivity() {
                 offline.visibility = View.GONE
                 view.evaluateJavascript("document.documentElement.classList.add('android-app');window.dispatchEvent(new Event('redzone-native-ready'))") {}
             }
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                if (request.isForMainFrame) {
+                    Log.e("REDZONE-WebView", "Falha ao carregar ${request.url}: ${error.errorCode} ${error.description}")
+                    offline.text = "Não foi possível abrir o REDZONE\\n\\n${error.description}\\n\\nToque para tentar novamente"
+                    offline.visibility = View.VISIBLE
+                }
+            }
+            override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
+                Log.e("REDZONE-WebView", "Falha SSL ao carregar ${error.url}: ${error.primaryError}")
+                handler.cancel()
+                offline.text = "Conexão segura indisponível\\n\\nVerifique a data e a internet do aparelho.\\n\\nToque para tentar novamente"
+                offline.visibility = View.VISIBLE
+            }
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                if (request.isForMainFrame && response.statusCode >= 500) offline.visibility = View.VISIBLE
+                if (request.isForMainFrame && response.statusCode >= 400) {
+                    Log.e("REDZONE-WebView", "HTTP ${response.statusCode} ao carregar ${request.url}")
+                    offline.text = "Servidor REDZONE respondeu ${response.statusCode}\\n\\nToque para tentar novamente"
+                    offline.visibility = View.VISIBLE
+                }
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
@@ -150,16 +172,22 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun requestInitialPermissions() {
             runOnUiThread {
                 val wanted = mutableListOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
-                if (Build.VERSION.SDK_INT >= 33) wanted += Manifest.permission.POST_NOTIFICATIONS
                 val missing = wanted.filter { ContextCompat.checkSelfPermission(this@MainActivity, it) != PackageManager.PERMISSION_GRANTED }
-                if (missing.isEmpty()) webView.evaluateJavascript("window.redzoneNativePermissionsResult?.({camera:true,microphone:true,notifications:true})", null)
+                if (missing.isEmpty()) webView.evaluateJavascript("window.redzoneNativePermissionsResult?.({camera:true,microphone:true})", null)
                 else initialPermissions.launch(missing.toTypedArray())
+            }
+        }
+        @JavascriptInterface fun requestNotificationPermission() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    webView.evaluateJavascript("window.redzoneNativePermissionsResult?.({notifications:true,POST_NOTIFICATIONS:true})", null)
+                } else notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
         @JavascriptInterface fun syncAlarms(json: String) { runCatching { AlarmScheduler.sync(this@MainActivity, json) } }
         @JavascriptInterface fun syncDashboard(json: String) { runCatching { WidgetData.sync(this@MainActivity, json) } }
         @JavascriptInterface fun syncReminders(json: String) { runCatching { NativeReminderScheduler.sync(this@MainActivity, json) } }
-        @JavascriptInterface fun showNotification(json: String) { runCatching { NativeNotifications.show(this@MainActivity, json) } }
+        @JavascriptInterface fun showNotification(json: String): Boolean = runCatching { NativeNotifications.show(this@MainActivity, json) }.getOrDefault(false)
         @JavascriptInterface fun pinWidget(type: String) {
             runOnUiThread {
                 if (Build.VERSION.SDK_INT < 26) { Toast.makeText(this@MainActivity, "Pressione a tela inicial e abra Widgets > REDZONE", Toast.LENGTH_LONG).show(); return@runOnUiThread }

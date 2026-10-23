@@ -3,6 +3,7 @@ import { prisma } from '../lib/db.js';
 import { exigirAuth } from '../lib/auth.js';
 import { emitToUser, emitRanking } from '../realtime.js';
 import { obterExtratoXp, registrarMudancaXp } from '../lib/xp-ledger.js';
+import { aplicarConclusaoRotina } from '../lib/routine-completion.js';
 
 // Armazenamento chave-valor por usuário (dados pessoais do app).
 export const stateRouter = Router();
@@ -20,6 +21,31 @@ function mergeRotinaDias(atual, recebido) {
     });
   }
   return out;
+}
+
+async function concluirAtividadeRotina(usuarioId, data, atividadeId, feito, clientId) {
+  const chave='rotina:dias', identidade={usuarioId_chave:{usuarioId,chave}};
+  for(let tentativa=0;tentativa<5;tentativa++){
+    const atual=await prisma.userState.findUnique({where:identidade});
+    if(data!==hojeBrasilia())return {erro:'Só é possível concluir atividades do dia atual.',status:409};
+    const valor=aplicarConclusaoRotina(atual?.valor,data,atividadeId,feito);
+    if(!valor)return {erro:'Atividade não encontrada.',status:404};
+    const versao=BigInt(Number(atual?.versao||0)+1);
+    try{
+      if(atual){
+        const gravacao=await prisma.userState.updateMany({where:{...identidade,versao:atual.versao},data:{valor,versao}});
+        if(!gravacao.count)continue;
+      }else{
+        await prisma.userState.create({data:{usuarioId,chave,valor,versao}});
+      }
+    }catch(e){if(e?.code==='P2002'||e?.code==='P2034')continue;throw e;}
+    if(!atual||JSON.stringify(atual.valor)!==JSON.stringify(valor))
+      await prisma.stateHistory.create({data:{usuarioId,chave,valor}}).catch(()=>{});
+    const xp=await recalcularXp(usuarioId,chave,atual?.valor,valor);
+    emitToUser(usuarioId,'state:changed',{chave,valor,versao:Number(versao),src:clientId||null});
+    return {ok:true,valor,versao:Number(versao),xp};
+  }
+  throw new Error('Não foi possível atualizar a atividade após conflitos simultâneos.');
 }
 
 const hojeBrasilia = () => new Intl.DateTimeFormat('en-CA', {
@@ -82,9 +108,25 @@ function protegerExecucaoPorData(chave, atual, recebido) {
   if (chave==='rotina:dias' && recebido && typeof recebido==='object') {
     const out=structuredClone(recebido);
     for (const [iso, atividades] of Object.entries(out)) {
-      if (!Array.isArray(atividades)||iso===hoje) continue;
+      if (!Array.isArray(atividades)) continue;
       const antigos=new Map((Array.isArray(atual?.[iso])?atual[iso]:[]).map(a=>[a.id,a]));
-      atividades.forEach(a=>{ a.done=!!antigos.get(a.id)?.done; });
+      atividades.forEach(a=>{
+        const velho=antigos.get(a.id);
+        if(!velho)return;
+        // Dia fechado: a rotina concluída é imutável. Hoje: aceita a versão
+        // mais recente para que dois aparelhos não revertam a marcação entre si.
+        if(iso!==hoje){
+          a.done=!!velho.done;
+          if(velho.doneDate)a.doneDate=velho.doneDate;else delete a.doneDate;
+          if(velho.doneAt)a.doneAt=velho.doneAt;else delete a.doneAt;
+          a.updatedAt=velho.updatedAt||a.updatedAt;
+        }else if(Number(velho.updatedAt||0)>Number(a.updatedAt||0)){
+          a.done=!!velho.done;
+          if(velho.doneDate)a.doneDate=velho.doneDate;else delete a.doneDate;
+          if(velho.doneAt)a.doneAt=velho.doneAt;else delete a.doneAt;
+          a.updatedAt=velho.updatedAt;
+        }
+      });
     }
     return out;
   }
@@ -120,6 +162,17 @@ stateRouter.get('/historico/lista', async (req,res)=>{
 
 stateRouter.get('/xp/extrato', async (req, res) => {
   res.json(await extratoXpDoUsuario(req.userId));
+});
+
+// Check-ins de rotina são operações por atividade, não substituições de blob.
+// Isso evita que um segundo aparelho com relógio diferente reverta a marcação.
+stateRouter.post('/rotina/conclusao', async (req,res)=>{
+  const data=String(req.body?.data||''), id=String(req.body?.id||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(data)||!id||id.length>160||typeof req.body?.feito!=='boolean')
+    return res.status(400).json({erro:'Data, atividade ou conclusão inválida.'});
+  const resultado=await concluirAtividadeRotina(req.userId,data,id,req.body.feito,req.body.clientId);
+  if(resultado.status)return res.status(resultado.status).json({erro:resultado.erro});
+  res.json(resultado);
 });
 
 // Um blob específico

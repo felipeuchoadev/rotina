@@ -28,7 +28,9 @@ const APP_DIR = process.env.APP_DIR || path.resolve(__dirname, '../../app');
 
 app.set('trust proxy', 1); // atrás do Caddy/Nginx
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: CORS_ORIGINS.length ? CORS_ORIGINS : true, credentials: true }));
+// Sem configuração, produção só aceita requisições same-origin; não reflita
+// automaticamente qualquer Origin recebido com credenciais habilitadas.
+app.use(cors({ origin: CORS_ORIGINS.length ? CORS_ORIGINS : process.env.NODE_ENV === 'production' ? false : true, credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 
 // Rate limit básico no login/cadastro (anti brute force)

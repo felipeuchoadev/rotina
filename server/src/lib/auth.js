@@ -1,7 +1,8 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-inseguro-troque';
+const JWT_SECRET = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-inseguro-troque');
+if (!JWT_SECRET) throw new Error('JWT_SECRET precisa estar definido em produção.');
 const JWT_EXPIRES = process.env.JWT_EXPIRES || '30d';
 
 export async function hashSenha(senha) {
