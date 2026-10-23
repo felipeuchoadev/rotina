@@ -40,6 +40,7 @@ As verificações locais passaram, exceto por limitações de integração descr
 - Release 1.7 publicado em `redzone.sytes.net`: frontend `redzone-v187`, service worker, APK versionCode 17 e manifesto OTA. SHA-256 do APK servido confere com o manifesto. Backup dos arquivos web/APK e do backend guardado em `/opt/disciplina/backups/` na VM.
 - API atualizada e reiniciada: saúde HTTP 200 após a inicialização; endpoints que exigem sessão responderam 401 sem token. Nenhuma migração de banco ou alteração de uploads foi feita.
 - Revalidação após publicar: 10 scripts de servidor aprovados, `npm audit --omit=dev` com zero vulnerabilidades, `testDebugUnitTest` e `assembleRelease` concluídos com sucesso.
+- Android visual: o APK Release 1.7 (versionCode 17) foi instalado e a tela inicial renderizou após a inicialização da WebView. O cadastro abriu ao toque; tentar avançar com e-mail vazio exibiu validação local e não enviou dados. As primeiras capturas pretas foram feitas antes de a tela terminar de carregar; a tela preta não persistiu.
 
 ## Pendências e limites encontrados
 
@@ -63,7 +64,7 @@ O fluxo de recuperação baseado em pergunta/resposta pessoal continua sendo um 
 
 O release web/APK 1.7 e a API revisada foram implantados na VM principal. A atualização do serviço não executou migração de banco. Não havia credenciais de usuário para validar login, upload autenticado, troca real de foto, check-in de conta real ou persistência entre aparelhos. O endpoint de saúde confirma disponibilidade HTTP, não a integridade completa do banco ou o sucesso de entrega de notificações a um dispositivo.
 
-O emulador Android desta sessão carregou a URL oficial e encontrou os elementos da tela de login, mas as capturas ficaram pretas e o Chromium registrou limite de memória de tiles; o primeiro uso do Chrome no mesmo emulador também ficou preso no assistente inicial. Portanto, isso não foi tratado como prova de que o APK está visualmente aprovado, nem como defeito confirmado do app. O APK 1.7 foi assinado com a mesma chave OTA, compilado e publicado; a validação visual final precisa de um aparelho Android funcional.
+O emulador Android desta sessão registrou avisos de limite de memória de tiles do Chromium. A interface apareceu após a inicialização terminar e os fluxos visuais básicos de login/cadastro responderam. Não havia credenciais de uma conta de teste para avançar por telas autenticadas, e ainda é necessária confirmação em aparelho físico para cobrir diferenças de fabricantes e restrições de bateria.
 
 ## Organização dos arquivos
 
