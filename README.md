@@ -1,16 +1,39 @@
 # REDZONE
 
-REDZONE é um app de rotina, estudos, alimentação, treino e comunidade. O frontend web/PWA está em `app/`; a API Node.js/Express, Prisma e PostgreSQL fica em `server/`; o wrapper Android com WebView, alarmes, notificações locais e widgets está em `android-app/android/`.
+Aplicação de rotina, estudo, treino, alimentação, finanças e comunidade. Este arquivo é o mapa rápido do repositório e indica qual pasta é fonte de verdade para cada parte.
 
-## Desenvolvimento
+## Mapa do projeto
 
-- API: `cd server`, copie `.env.example` para `.env`, configure banco e segredos, rode `npm ci`, `npx prisma generate` e `npm start`.
-- Scripts de verificação do backend: `node scripts/test-*.js`; inclui testes determinísticos sem banco. O teste de fila offline é `npm run test:flush-queue`.
-- Android: abra `android-app/android` no Android Studio ou use `gradlew testDebugUnitTest assembleDebug connectedDebugAndroidTest` com SDK e emulador configurados.
-- O app servido em produção usa `/rotina/`; endpoints HTTP usam `/api/`. Configure HTTPS, `JWT_SECRET`, `CORS_ORIGINS`, banco de dados e VAPID no servidor. Nunca versione `.env`, chaves, tokens, keystores ou dados de usuário.
+| Caminho | O que contém |
+| --- | --- |
+| [`app/`](app/README.md) | Site/PWA, service worker, imagens e APK atualmente publicado. Fonte web principal: `disciplina-v3.html`. |
+| [`server/`](server/README.md) | API Node/Express, rotas, Prisma, esquema PostgreSQL e scripts de verificação. |
+| [`android-app/android/`](android-app/README.md) | Projeto Android nativo: WebView, notificações locais, alarmes, widgets e testes. |
+| [`android-app/builds/historico/`](android-app/README.md) | APKs/AAB antigos guardados por versão; não são instaladores atuais. |
+| [`docs/`](docs/README.md) | Arquitetura, setup, deploy, decisões, roadmap e auditorias. |
+| [`docs/arquivo-de-documentos-duplicados/`](docs/arquivo-de-documentos-duplicados/LEIA-PRIMEIRO.md) | Cópias de referência preservadas; use `docs/` como documentação principal. |
+| `Chaves/` | Chaves locais de acesso/assinatura. Segredos ignorados pelo Git; não mover nem compartilhar. |
+| `exports/` | Pacotes completos de exportação e snapshots históricos, ignorados pelo Git por tamanho. |
+| `documentos-gerados/planos-alimentares/` | PDFs gerados para planejamento alimentar, fora do código do REDZONE. |
+| `revisao-de-pdfs/imagens-e-scripts/` | Pré-visualizações e scripts usados na revisão desses PDFs. |
+| `artefatos-local/auditoria-redzone/` | Capturas, hierarquia de interface e logs locais de execução da auditoria. |
+| `.claude/` | Configuração local para servir o app em desenvolvimento. |
+| `scripts/` | Ferramentas do repositório, como geração dos ícones Android. |
 
-## Limites conhecidos da entrega Android
+## Começar
 
-O APK usa WebView e fornece alarmes, lembretes e notificações locais pelo Android. O backend envia Web Push para inscrições de navegadores compatíveis. O APK não tem cliente Firebase/FCM nem serviço de mensagens nativo; portanto, Web Push do navegador não deve ser apresentado como push remoto garantido pelo APK com o processo fechado. Essa integração ainda precisa ser implementada e validada em aparelho real.
+- Leia [a documentação](docs/README.md) para desenvolvimento e publicação.
+- Backend: em `server/`, copie `.env.example` para `.env`, configure banco e segredos, depois `npm ci`, `npx prisma generate` e `npm start`.
+- Android: abra `android-app/android` no Android Studio. Testes: `gradlew testDebugUnitTest assembleDebug connectedDebugAndroidTest` com SDK e emulador configurados.
+- O app publicado usa `/rotina/`; endpoints usam `/rotina/api/`. Não alterar nem apagar dados de produção ao publicar.
 
-Veja `docs/auditoria-completa-redzone.md` para o escopo, os resultados e as pendências verificadas na auditoria mais recente.
+## Regras para manter a pasta clara
+
+- Nomes de pastas e arquivos novos devem descrever conteúdo e versão; evite nomes pessoais, insultos, `final-final`, `temp` e nomes automáticos como `.codex-*`.
+- APKs antigos ficam no arquivo local `android-app/builds/historico/`; apenas o release apontado por `app/app-version.json` é o instalador atual.
+- Capturas, logs, PDFs e exports locais ficam em suas pastas de artefatos; não misture esses arquivos com o código-fonte.
+- Nunca versione `.env`, chaves, keystores, tokens ou dados privados.
+
+## Estado de notificações Android
+
+O APK tem alarmes e notificações locais nativas. Push remoto para APK fechado ainda requer integração FCM ponta a ponta. Web Push do navegador é outro caminho e não comprova entrega no APK.

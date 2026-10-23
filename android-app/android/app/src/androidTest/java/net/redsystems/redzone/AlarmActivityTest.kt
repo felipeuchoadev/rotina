@@ -70,7 +70,6 @@ class AlarmActivityTest {
         Thread.sleep(250)
         val intent=Intent(context,AlarmActivity::class.java).putExtra("alarm",alarm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ActivityScenario.launch<AlarmActivity>(intent).use { scenario ->
-            Thread.sleep(500)
             scenario.onActivity { activity ->
             val root=activity.findViewById<ViewGroup>(android.R.id.content)
             fun find(group:ViewGroup):Button?=(0 until group.childCount).firstNotNullOfOrNull { i -> when(val child=group.getChildAt(i)){is Button->child.takeIf{it.text=="DESLIGAR ALARME"};is ViewGroup->find(child);else->null} }

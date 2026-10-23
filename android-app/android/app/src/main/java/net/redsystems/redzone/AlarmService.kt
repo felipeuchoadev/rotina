@@ -55,7 +55,6 @@ class AlarmService : Service() {
         val pattern = longArrayOf(0,900,180,900,180)
         if (Build.VERSION.SDK_INT >= 26) vibrator?.vibrate(VibrationEffect.createWaveform(pattern,0)) else @Suppress("DEPRECATION") vibrator?.vibrate(pattern,0)
         handler.removeCallbacksAndMessages(null)
-        handler.postDelayed({ if(!stopRequested)stopAlarm() },MAX_RING_MS)
         runCatching { startActivity(full) }; return START_NOT_STICKY
     }
     private fun releaseOutputs(){handler.removeCallbacksAndMessages(null);val old=player;player=null;runCatching{old?.setOnPreparedListener(null)};runCatching{old?.stop()};runCatching{old?.release()};vibrator?.cancel();vibrator=null}
@@ -63,7 +62,7 @@ class AlarmService : Service() {
     override fun onDestroy() { stopRequested=true;releaseOutputs();AlarmRuntimeState.active=false;super.onDestroy() }
     override fun onBind(intent: Intent?): IBinder? = null
     private fun createChannel() { if (Build.VERSION.SDK_INT >= 26) (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(NotificationChannel(CHANNEL,"Alarmes REDZONE",NotificationManager.IMPORTANCE_HIGH).apply { description="Alarmes definidos pelo usuário"; setSound(null,null) }) }
-    companion object { const val CHANNEL="redzone_alarms_v1";const val ACTION_STOP="net.redsystems.redzone.STOP_ALARM";const val NOTIFICATION_ID=7001;const val MAX_RING_MS=10*60_000L }
+    companion object { const val CHANNEL="redzone_alarms_v1";const val ACTION_STOP="net.redsystems.redzone.STOP_ALARM";const val NOTIFICATION_ID=7001 }
 }
 
 object AlarmRuntimeState{@Volatile var active=false;@Volatile var stopRequested=false}

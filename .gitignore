@@ -11,3 +11,8 @@ oracle_vm*
 
 # Pacotes locais de transição/exportação (podem ser grandes)
 exports/
+
+# Saídas e evidências locais; código e documentação de auditoria ficam versionados.
+artefatos-local/
+documentos-gerados/
+revisao-de-pdfs/

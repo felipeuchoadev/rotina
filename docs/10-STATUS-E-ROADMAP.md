@@ -1,6 +1,6 @@
 # REDZONE (ex-DISCIPLINA) — Status atual e roadmap (ponto de retomada)
 
-**Versão no ar: v126** — ao apontar uma atividade em qualquer dia, a Rotina identifica automaticamente as ocorrências da mesma sequência e pergunta se a exclusão ou a edição de nome, horário e descrição deve valer somente naquele dia ou para todas as ocorrências atuais e futuras; não é necessário marcar cada data manualmente. A confirmação mostra a quantidade exata afetada e a limpeza continua recuperável por “desfazer última limpeza”. O painel ADM foi reorganizado para celular e lê os números sem cache. Alarmes fechados mostram se o aparelho está realmente autorizado, têm teste de 8 segundos e só são marcados como enviados após aceitação do push; repetições sonoras sem sentido e sons no ADM foram eliminados. Em 02/09, o histórico do servidor recuperou 169 atividades removidas acidentalmente de 13 domingos, preservando alterações posteriores e com backup anterior à recuperação.
+**Estado verificado em 23/10/2026: release web/APK 1.7 publicado** — a auditoria atual está em `docs/auditoria-completa-redzone.md`. O domínio oficial e a VM são `redzone.sytes.net` / `red-e2-01`; `redsystems.ddns.net` é um redirecionamento legado para o domínio principal. Não use instruções antigas de deploy abaixo que apontem para `redsystems.ddns.net`; siga `docs/VM-PRINCIPAL-REDZONE.md` e verifique a conectividade antes de publicar.
 
 > Documento vivo pra QUALQUER sessão continuar sem perder contexto. Se o chat
 > zerar, leia isto + `docs/07`, `08`, `09` e os arquivos de memória.

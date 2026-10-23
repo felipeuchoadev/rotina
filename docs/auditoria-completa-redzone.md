@@ -19,6 +19,7 @@ As verificações locais passaram, exceto por limitações de integração descr
 2. **Fila offline:** uma resposta HTTP 200 com `ignorada:true` já não descarta uma mutação local. O cliente reenvia acima da versão vencedora e mantém a mutação na fila se o conflito persistir.
 3. **Estado de gravação:** a cadeia de gravações do frontend é removida após concluir, sem deixar entrada antiga bloqueando atualizações recebidas de outros dispositivos.
 4. **Android / alarmes:** o botão de parar na notificação agora encerra serviço e saída de áudio/vibração; o carregamento de áudio customizado respeita o pedido de parada. Teste de permissão local não revoga permissão do sistema.
+   O alarme nativo agora continua tocando até a pessoa desligar, conforme o texto e a configuração do app; removido o corte automático inconsistente de 10 minutos.
 5. **Android / falha de conexão:** erros de navegação principal, HTTP e certificado agora apresentam mensagem e ação para tentar de novo, em lugar de deixar WebView preto sem contexto.
 6. **Privacidade Android:** desabilitado backup automático do armazenamento privado local do app.
 7. **Notificações:** a configuração local só é habilitada após permissão do Android. A Central diferencia notificação local do Web Push no navegador e consulta a inscrição no servidor; no APK explica que não existe integração de push remoto FCM neste momento.
@@ -36,6 +37,9 @@ As verificações locais passaram, exceto por limitações de integração descr
 - `git diff --check`: passou.
 - Android: `testDebugUnitTest`, `assembleDebug` e `connectedDebugAndroidTest` passaram no AVD POCO_X7_Pro (Android 17), 6 testes instrumentados, nenhum skip/falha.
 - API publicada: `/api/saude`, `/app-version.json`, service worker e chave pública VAPID responderam. Endpoints autenticados de estado e status de push responderam 401 sem token, como esperado. Preflight cross-origin hostil não recebeu `Access-Control-Allow-Origin`.
+- Release 1.7 publicado em `redzone.sytes.net`: frontend `redzone-v187`, service worker, APK versionCode 17 e manifesto OTA. SHA-256 do APK servido confere com o manifesto. Backup dos arquivos web/APK e do backend guardado em `/opt/disciplina/backups/` na VM.
+- API atualizada e reiniciada: saúde HTTP 200 após a inicialização; endpoints que exigem sessão responderam 401 sem token. Nenhuma migração de banco ou alteração de uploads foi feita.
+- Revalidação após publicar: 10 scripts de servidor aprovados, `npm audit --omit=dev` com zero vulnerabilidades, `testDebugUnitTest` e `assembleRelease` concluídos com sucesso.
 
 ## Pendências e limites encontrados
 
@@ -57,8 +61,10 @@ O fluxo de recuperação baseado em pergunta/resposta pessoal continua sendo um 
 
 ### Operação/deploy
 
-Há mudanças locais não implantadas. Não existia `server/.env` neste checkout nem acesso de escrita ao host/DB, então migração, reinício de produção, entrega real de Web Push, login, upload autenticado, alteração real de foto e persistência entre aparelhos não puderam ser executados. O endpoint de saúde confirma apenas disponibilidade HTTP, não a integridade do banco ou o sucesso de entrega a um dispositivo.
+O release web/APK 1.7 e a API revisada foram implantados na VM principal. A atualização do serviço não executou migração de banco. Não havia credenciais de usuário para validar login, upload autenticado, troca real de foto, check-in de conta real ou persistência entre aparelhos. O endpoint de saúde confirma disponibilidade HTTP, não a integridade completa do banco ou o sucesso de entrega de notificações a um dispositivo.
 
-## Itens de dados no diretório Git
+O emulador Android desta sessão carregou a URL oficial e encontrou os elementos da tela de login, mas as capturas ficaram pretas e o Chromium registrou limite de memória de tiles; o primeiro uso do Chrome no mesmo emulador também ficou preso no assistente inicial. Portanto, isso não foi tratado como prova de que o APK está visualmente aprovado, nem como defeito confirmado do app. O APK 1.7 foi assinado com a mesma chave OTA, compilado e publicado; a validação visual final precisa de um aparelho Android funcional.
 
-Antes da auditoria já havia documentos versionados removidos de `docs/` e cópias de mesmo conteúdo não versionadas em `docs/BESTEIRADA SEM NECESSIDADE/`, além de APKs antigos, capturas, logs e diretórios de saída. Não foram misturados ao commit do código. Nenhum segredo, `.env`, keystore, token, APK, captura ou dado de usuário faz parte deste relatório/commit. Verifique a movimentação dos documentos separadamente.
+## Organização dos arquivos
+
+O mapa das pastas está em `README.md`. `docs/arquivo-de-documentos-duplicados/` conserva cópias de referência locais dos documentos principais; `android-app/builds/historico/` contém pacotes Android antigos; capturas e logs de auditoria ficam em `artefatos-local/auditoria-redzone/`. Nenhuma chave, `.env`, token ou dado de usuário foi incluído no relatório. Saídas de PDF e evidências locais ficam fora do Git.

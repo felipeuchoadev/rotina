@@ -113,20 +113,17 @@ class MainActivity : ComponentActivity() {
             }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
                 if (request.isForMainFrame) {
-                    Log.e("REDZONE-WebView", "Falha ao carregar ${request.url}: ${error.errorCode} ${error.description}")
                     offline.text = "Não foi possível abrir o REDZONE\\n\\n${error.description}\\n\\nToque para tentar novamente"
                     offline.visibility = View.VISIBLE
                 }
             }
             override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
-                Log.e("REDZONE-WebView", "Falha SSL ao carregar ${error.url}: ${error.primaryError}")
                 handler.cancel()
                 offline.text = "Conexão segura indisponível\\n\\nVerifique a data e a internet do aparelho.\\n\\nToque para tentar novamente"
                 offline.visibility = View.VISIBLE
             }
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
                 if (request.isForMainFrame && response.statusCode >= 400) {
-                    Log.e("REDZONE-WebView", "HTTP ${response.statusCode} ao carregar ${request.url}")
                     offline.text = "Servidor REDZONE respondeu ${response.statusCode}\\n\\nToque para tentar novamente"
                     offline.visibility = View.VISIBLE
                 }
