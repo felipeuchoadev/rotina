@@ -12,8 +12,9 @@ assert.match(ganhoRotina[0].descricao,/Ler \(08:00\)/);
 const perdaRotina=calcularEventosXp('rotina:dias',rotinaFeita,rotinaAntes);
 assert.equal(perdaRotina[0].pontos,-10);
 
-const estudo=calcularEventosXp('estudo:logs',[],[{materia:'Português',ativoMs:120_000,conteudos:['c1','c1']}]);
+const estudo=calcularEventosXp('estudo:logs',[],[{materia:'Português, Inglês',ativoMs:120_000,conteudos:['c1','c1'],conteudoRefs:[{materiaId:'p',conteudoId:'c1',nome:'Gramática → Acentuação'}]}]);
 assert.deepEqual(estudo.map(x=>x.pontos),[4,40], 'tempo e conteúdo devem gerar lançamentos separados e sem duplicar conteúdo');
+assert.match(estudo[1].descricao,/Gramática → Acentuação/,'o XP de uma sessão com várias matérias mantém o nome legível do assunto');
 const treino=calcularEventosXp('treino:logs',[],[{nome:'Corrida',ativoMs:120_000}]);
 assert.deepEqual(treino.map(x=>x.pontos),[2]);
 assert.equal(calcularEventosXp('treino:logs',[],[{nome:'Curto',ativoMs:59_999}]).length,0);

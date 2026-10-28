@@ -60,6 +60,13 @@ Correções aplicadas no patch web/API `redzone-v188`:
 
 Regressão: `test-async-router.js` verifica a rejeição usando um servidor Express real e valida que o filtro de concorrência permanece com colunas válidas. Os 11 scripts determinísticos do servidor passaram; `npm audit --omit=dev` encontrou zero vulnerabilidades. A produção respondeu HTTP 200 na saúde e no site depois do deploy, a rota protegida retornou 401 sem sessão e o serviço permaneceu ativo. Não foi feito check-in ou post com uma conta real; portanto a validação de persistência ponta a ponta autenticada segue limitada pela ausência de sessão de usuário.
 
+## Sessões de estudo sem restrição prévia — 28/10/2026
+
+- A sessão agora inicia pelo cronômetro sem exigir escolha de matéria, pasta ou assunto; o plano semanal segue disponível como referência.
+- Ao finalizar, a pessoa pode marcar nenhuma, uma ou várias matérias e assuntos pendentes de matérias diferentes. O tempo ativo é distribuído entre os assuntos marcados sem perder milissegundos pelo arredondamento.
+- O registro guarda todas as matérias e referências de assunto, e os indicadores do dia, minutos por matéria, previsão, extrato de XP e resumo diário reconhecem o novo formato e continuam lendo sessões antigas.
+- O teste de matérias cobre sessão livre, seleção de assuntos em duas matérias, preservação de compatibilidade e divisão exata do tempo.
+
 ### Alta — push remoto dentro do APK
 
 O APK não inclui SDK Firebase Messaging, serviço `FirebaseMessagingService`, fluxo de token FCM nem envio FCM no servidor. O servidor atualmente entrega Web Push a inscrições de navegadores, enquanto o APK dispara notificações locais quando a WebView está ativa e mantém alarmes/lembretes por AlarmManager. A tela agora evita apresentar o teste de Web Push como teste de entrega do APK. Para notificações sociais com o APK fechado é necessária integração FCM ponta a ponta, configuração de projeto Firebase e validação em aparelhos físicos, inclusive com restrições de bateria dos fabricantes.

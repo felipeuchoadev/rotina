@@ -890,7 +890,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v188';
+const APP_BUILD = 'redzone-v189';
 const APP_VERSION_LABEL = 'v1.7';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -1022,8 +1022,8 @@ function idadeDe(dataNasc){ const d=dataCivil(dataNasc); if(!d) return null; con
 // é aniversário hoje?
 function aniversarioHoje(dataNasc){ const d=dataCivil(dataNasc); if(!d) return false; const h=brasiliaNow(); return d.getMonth()===h.getMonth() && d.getDate()===h.getDate(); }
 function treinoFeitoHoje(exId){ return S.treinoLogs.some(l=>l.exId===exId && l.dateISO===todayISO()); }
-function estudoFeitoHoje(materiaId){ return S.estudoLogs.some(l=>String(l.materiaId)===String(materiaId) && l.dateISO===todayISO()); }
-function minsHojeItem(logs, campo, val){ return Math.round(logs.filter(l=>l.dateISO===todayISO() && String(l[campo])===String(val)).reduce((a,l)=>a+(l.ativoMs||0)/60000,0)); }
+function estudoFeitoHoje(materiaId){ return S.estudoLogs.some(l=>l.dateISO===todayISO() && (String(l.materiaId)===String(materiaId)||(Array.isArray(l.materiaIds)&&l.materiaIds.some(id=>String(id)===String(materiaId))))); }
+function minsHojeItem(logs, campo, val){ return Math.round(logs.filter(l=>l.dateISO===todayISO() && (String(l[campo])===String(val)||(campo==='materiaId'&&Array.isArray(l.materiaIds)&&l.materiaIds.some(id=>String(id)===String(val))))).reduce((a,l)=>a+(l.ativoMs||0)/60000,0)); }
 function fmtHMS(sec){ sec=Math.max(0,Math.floor(sec)); const h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor(sec%3600/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0'); return `${h}:${m}:${s}`; }
 function autoGrow(el){ el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
 function weekStartISO(d=new Date()){ const dt=new Date(d); const off=(dt.getDay()+6)%7; dt.setHours(0,0,0,0); dt.setDate(dt.getDate()-off); return dt.toISOString().slice(0,10); }
@@ -1889,7 +1889,8 @@ function extratoXpLocal(){
   const hoje=todayISO(), dataOk=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso)&&iso<=hoje;
   (S.treinoLogs||[]).forEach(l=>{ const ms=Number(l.ativoMs||0),m=Math.floor(ms/60000); if(dataOk(l.dateISO)&&ms>=60000&&ms<=86400000) itens.push({tipo:'treino',dateISO:l.dateISO, at:l.updatedAt||0,xp:m,txt:`Treino: ${l.nome||'sessão'} · ${m} min ativo(s)`}); });
   (S.estudoLogs||[]).forEach(l=>{ const ms=Number(l.ativoMs||0),m=Math.floor(ms/60000); if(!dataOk(l.dateISO))return;if(ms>=60000&&ms<=86400000&&m>0)itens.push({tipo:'estudo',dateISO:l.dateISO,at:l.updatedAt||0,xp:m*2,txt:`Estudo: ${l.materia||'matéria'} · ${m} min × 2 XP`});
-    [...new Set(l.conteudos||[])].forEach(cid=>{ const mat=(S.materias||[]).find(x=>x.id===l.materiaId),conteudo=conteudosMateria(mat).find(x=>x.id===cid); itens.push({tipo:'estudo',dateISO:l.dateISO,at:l.updatedAt||0,xp:40,txt:`Conteúdo concluído: ${conteudo?.nome||cid}`}); }); });
+    if(Array.isArray(l.conteudoRefs))l.conteudoRefs.forEach(ref=>itens.push({tipo:'estudo',dateISO:l.dateISO,at:l.updatedAt||0,xp:40,txt:`Conteúdo concluído: ${ref.nome||ref.conteudoId}`}));
+    else [...new Set(l.conteudos||[])].forEach(cid=>{ const mat=(S.materias||[]).find(x=>String(x.id)===String(l.materiaId)),conteudo=conteudosMateria(mat).find(x=>String(x.id)===String(cid)); itens.push({tipo:'estudo',dateISO:l.dateISO,at:l.updatedAt||0,xp:40,txt:`Conteúdo concluído: ${conteudo?.nome||cid}`}); }); });
   Object.entries(S.agua||{}).forEach(([iso,v])=>{ const ml=Number(v),meta=Number(S.profile.metaAgua||2500); if(dataOk(iso)&&Number.isFinite(ml)&&ml>0&&ml<=20000&&ml>=meta) itens.push({tipo:'agua',dateISO:iso,xp:15,txt:`Meta de água: ${ml.toLocaleString('pt-BR')} de ${meta.toLocaleString('pt-BR')} ml`}); });
   Object.entries(S.rotinaDias||{}).forEach(([iso,acts])=>{ if(!dataOk(iso)||!Array.isArray(acts))return; acts.filter(a=>a.done).forEach(a=>itens.push({tipo:'rotina',dateISO:iso,at:a.updatedAt||0,xp:10,txt:`Rotina cumprida: ${a.nome}${a.hora?` (${a.hora})`:''}`})); });
   for(let i=itens.length-1;i>=0;i--)if(!itens[i].xp)itens.splice(i,1);
@@ -2161,7 +2162,7 @@ function resumoDetalheSheet(tipo){
   } else if(tipo==='estudo'){
     titulo='Estudo de hoje';
     const plan=(S.estudoSemana[dia]||[]);
-    corpo = plan.length ? plan.map(mid=>{ const m=S.materias.find(x=>x.id===mid); if(!m) return ''; const logs=(S.estudoLogs||[]).filter(l=>l.dateISO===hoje&&l.materiaId===m.id), f=logs.length>0, min=f?minsHojeItem(S.estudoLogs,'materiaId',m.id):0; const ids=new Set(logs.flatMap(l=>l.conteudos||[])); const nomes=conteudosMateria(m).filter(c=>ids.has(c.id)).map(c=>c.nome);
+    corpo = plan.length ? plan.map(mid=>{ const m=S.materias.find(x=>String(x.id)===String(mid)); if(!m) return ''; const logs=(S.estudoLogs||[]).filter(l=>l.dateISO===hoje&&(String(l.materiaId)===String(m.id)||(Array.isArray(l.materiaIds)&&l.materiaIds.some(id=>String(id)===String(m.id))))), f=logs.length>0, min=f?minsHojeItem(S.estudoLogs,'materiaId',m.id):0; const refs=logs.flatMap(l=>Array.isArray(l.conteudoRefs)?l.conteudoRefs.filter(ref=>String(ref.materiaId)===String(m.id)).map(ref=>ref.nome):[]); const ids=new Set(logs.filter(l=>!Array.isArray(l.conteudoRefs)).flatMap(l=>String(l.materiaId)===String(m.id)?l.conteudos||[]:[])); const nomes=[...refs,...conteudosMateria(m).filter(c=>ids.has(c.id)).map(c=>c.nome)];
       const logMidia=[...logs].reverse().find(l=>l.prova);
       return `<div class="rowitem ${f?'done':''}" style="align-items:flex-start"><div class="chk">${f?'✓':''}</div><div class="txt"><div class="t">${esc(m.nome)}</div><div class="s">${f?`✅ Estudado · ${min} min`:'⏳ Ainda não estudado hoje'}</div>${nomes.length?`<div class="small" style="margin-top:7px;color:var(--text)"><b>Conteúdos:</b> ${nomes.map(esc).join(' • ')}</div>`:(f?'<div class="small muted" style="margin-top:6px">Sessão registrada sem conteúdo marcado.</div>':'')}</div>${miniaturaRegistro(logMidia)}</div>`;
     }).join('') : '<p class="muted small">Nenhuma matéria pra hoje.</p>';
@@ -2630,7 +2631,7 @@ function startSession(tipo, dia, refId, grupoId=null){
   timerSession = { tipo, dia, refId, grupoId, startedAt:null, elapsedMs:0, pausedMs:0, pausedAt:null, running:false, awaitingStart:true };
   const exercicio=tipo==='treino'?planoTreinoAtual(dia).find(x=>x.id===refId):null;
   const nome = tipo==='treino' ? (exercicio?.nome||'Treino')
-                               : (S.materias.find(m=>m.id===refId)?.nome||'Estudo');
+                               : (refId==null?'FOCO LIVRE':S.materias.find(m=>String(m.id)===String(refId))?.nome||'Estudo');
   const m=tipo==='estudo'?S.materias.find(x=>x.id===refId):null, grupo=grupoId?gruposMateria(m).find(g=>String(g.id)===String(grupoId)):null;
   $('#timerTitle').textContent = (tipo==='treino'?'SESSÃO DE TREINO — ':'SESSÃO DE ESTUDO — ')+nome.toUpperCase()+(grupo?' · '+grupo.nome.toUpperCase():'');
   const demo=$('#timerDemo'),video=$('#timerDemoVideo'),caption=$('#timerDemoCaption'),toggle=$('#timerDemoToggle');
@@ -2781,6 +2782,29 @@ function prepararEstruturaMateria(m){
   m.conteudos.forEach(c=>{ const vistos=new Set([String(c.id)]); let atual=c; while(atual.parentId){ const pid=String(atual.parentId); if(vistos.has(pid)){delete c.parentId;mudou=true;break;} vistos.add(pid); atual=porId.get(pid); if(!atual)break;} });
   return mudou;
 }
+function montarSelecaoEstudo(materiasMarcadas=[], topicosMarcados=[]){
+  const materiaIds=new Set((materiasMarcadas||[]).map(String));
+  const topicoKeys=new Set((topicosMarcados||[]).map(x=>`${String(x.materiaId)}\u0000${String(x.conteudoId)}`));
+  const topicos=[];
+  for(const materia of (S.materias||[])){
+    const mid=String(materia.id);
+    prepararEstruturaMateria(materia);
+    for(const conteudo of folhasConteudo(materia)){
+      const key=`${mid}\u0000${String(conteudo.id)}`;
+      if(!topicoKeys.has(key)||conteudo.done)continue;
+      materiaIds.add(mid);
+      const grupo=gruposMateria(materia).find(g=>String(g.id)===String(conteudo.grupoId));
+      topicos.push({materiaId:mid,materia:materia.nome,conteudoId:String(conteudo.id),grupoId:conteudo.grupoId,nome:`${grupo?.nome?grupo.nome+' → ':''}${caminhoConteudo(materia,conteudo)}`});
+    }
+  }
+  const materias=(S.materias||[]).filter(m=>materiaIds.has(String(m.id)));
+  return {materiaIds:materias.map(m=>String(m.id)),materias:materias.map(m=>m.nome),topicos,conteudos:topicos.map(c=>c.conteudoId),conteudoNomes:topicos.map(c=>c.nome)};
+}
+function dividirTempoEstudo(tempoMs,quantidade){
+  const n=Math.max(0,Math.floor(Number(quantidade)||0));if(!n)return[];
+  const total=Math.max(0,Math.floor(Number(tempoMs)||0)),base=Math.floor(total/n),resto=total%n;
+  return Array.from({length:n},(_,i)=>base+(i<resto?1:0));
+}
 function consolidarMateriasDuplicadas(){
   const materias=Array.isArray(S.materias)?S.materias:[];
   const canonicas=[], porNome=new Map(), materiaIdMap=new Map(), conteudoIdMap=new Map();
@@ -2818,7 +2842,9 @@ function consolidarMateriasDuplicadas(){
   });
   (S.estudoLogs||[]).forEach(l=>{
     l.materiaId=materiaIdMap.get(String(l.materiaId))||l.materiaId;
+    if(Array.isArray(l.materiaIds))l.materiaIds=[...new Set(l.materiaIds.map(id=>materiaIdMap.get(String(id))||id))];
     if(Array.isArray(l.conteudos)) l.conteudos=[...new Set(l.conteudos.map(id=>conteudoIdMap.get(String(id))||id))];
+    if(Array.isArray(l.conteudoRefs))l.conteudoRefs=l.conteudoRefs.map(ref=>({...ref,materiaId:materiaIdMap.get(String(ref.materiaId))||ref.materiaId,conteudoId:conteudoIdMap.get(String(ref.conteudoId))||ref.conteudoId}));
   });
   save('estudo:materias'); save('estudo:semana'); save('estudo:logs');
   return true;
@@ -2833,7 +2859,7 @@ function renderEstudos(){
     <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px">
       <h2 class="section-title" style="margin:0">Semana</h2>${editToggleHint()}
     </div>
-    <p class="small muted">Cada dia mostra as matérias e o próximo conteúdo pendente. ${edit?'Edite matérias/dias no lápis.':''}</p>
+    <p class="small muted">O plano semanal é uma referência. Inicie o cronômetro sem escolher matéria e registre tudo o que estudou ao finalizar. ${edit?'Edite matérias/dias no lápis.':''}</p>
     <div class="days" id="estDays">${DIAS.map(d=>dayChip(d,estudoDiaSel)).join('')}</div>
     <div id="estDia"></div>
     <h2 class="section-title">Previsão de conclusão</h2>
@@ -2859,7 +2885,7 @@ function ritmoDe(logs){
 }
 function previsaoMateria(m){
   const conts=folhasConteudo(m); const total=conts.length, done=conts.filter(c=>c.done).length, rest=total-done;
-  const r=ritmoDe(S.estudoLogs.filter(l=>String(l.materiaId)===String(m.id)));
+  const r=ritmoDe(S.estudoLogs.filter(l=>String(l.materiaId)===String(m.id)||(Array.isArray(l.materiaIds)&&l.materiaIds.some(id=>String(id)===String(m.id)))));
   const restMin = r.avgMs? Math.round(r.avgMs*rest/60000):0;
   let etaData=null, etaDias=null;
   if(rest>0 && r.concl>=2 && r.porDia>0){ etaDias=Math.ceil(rest/r.porDia); const e=brasiliaNow(); e.setHours(0,0,0,0); e.setDate(e.getDate()+etaDias); etaData=e; }
@@ -2903,20 +2929,20 @@ function renderEstudoDia(){
   const edit=S.config.editMode; const d=estudoDiaSel;
   const ids=S.estudoSemana[d]||[];
   let h=`<div class="card"><div class="h">${DIAS_NOME[d]} ${edit?`<button class="btn sm" id="setDayMat">definir matérias</button>`:''}</div>`;
+  if(!edit&&d===hojeDia())h+=`<button class="btn ok" id="startStudySession" style="width:100%;margin:4px 0 10px">▶ Iniciar sessão de estudo</button><p class="small muted" style="margin:0 0 8px">Inicie sem escolher matéria. No final, você registra uma ou várias matérias e assuntos.</p>`;
   if(!ids.length) h+=`<p class="muted small">Sem matéria nesse dia.</p>`;
   ids.forEach(mid=>{
     const m=S.materias.find(x=>x.id===mid); if(!m) return;
     const conts=folhasConteudo(m), prox = conts.find(c=>!c.done), proxGrupo=prox?gruposMateria(m).find(g=>String(g.id)===String(prox.grupoId)):null;
     const feito = estudoFeitoHoje(m.id);
     const mins = feito ? minsHojeItem(S.estudoLogs,'materiaId',m.id) : 0;
-    const logMidia=[...(S.estudoLogs||[])].reverse().find(l=>l.dateISO===todayISO()&&l.materiaId===m.id&&l.prova);
+    const logMidia=[...(S.estudoLogs||[])].reverse().find(l=>l.dateISO===todayISO()&&(String(l.materiaId)===String(m.id)||(Array.isArray(l.materiaIds)&&l.materiaIds.some(id=>String(id)===String(m.id))))&&l.prova);
     h+=`<div class="rowitem ${feito?'done':''}">
       ${feito?'<div class="chk">✓</div>':''}
       <div class="txt"><div class="t">${esc(m.nome)}</div>
         <div class="s materia-content-name">${prox?`Próximo: ${proxGrupo?esc(proxGrupo.nome)+' → ':''}${esc(caminhoConteudo(m,prox))}`:'✅ Tudo concluído'} — ${conts.filter(c=>c.done).length}/${conts.length} assuntos · ${gruposMateria(m).length} conteúdos</div>
         ${feito?`<div class="s" style="color:var(--ok)">✅ Estudado hoje · ${mins} min</div>`:''}</div>${miniaturaRegistro(logMidia)}
-      ${edit ? `<button class="pencil" data-redomat="${m.id}">↻</button>`
-             : (feito ? '' : `<button class="btn sm" data-startmat="${m.id}" ${d===hojeDia()?'':'aria-disabled="true"'}>▶ Estudar</button>`)}
+      ${edit ? `<button class="pencil" data-redomat="${m.id}">↻</button>` : ''}
     </div>`;
   });
   h+=`</div>`;
@@ -2924,17 +2950,7 @@ function renderEstudoDia(){
   ativarMiniaturasRegistro($('#estDia'));
   if(edit){ $('#setDayMat').onclick=()=>setDayMateriasSheet(d);
     $$('#estDia [data-redomat]').forEach(b=>b.onclick=()=>{ escolherGrupoEstudo(d,b.dataset.redomat); }); }
-  $$('#estDia [data-startmat]').forEach(b=>b.onclick=()=>{ if(!podeExecutarDia(d)) return; escolherGrupoEstudo(d,b.dataset.startmat); });
-}
-function escolherGrupoEstudo(d,mid){
-  const m=S.materias.find(x=>String(x.id)===String(mid)); if(!m) return;
-  prepararEstruturaMateria(m);
-  const grupos=gruposMateria(m);
-  if(!grupos.length) return toast('Adicione um conteúdo principal e seus assuntos antes de estudar.');
-  openSheet(`<h3>${esc(m.nome)}</h3>
-    <p class="small muted">Escolha o conteúdo principal desta sessão. Ao finalizar, só os assuntos específicos dele poderão ser marcados.</p>
-    <div class="study-tree">${grupos.map(g=>{const cs=folhasConteudo(m,g.id),p=progressoConteudos(cs);return `<button class="rowitem" data-study-group="${g.id}" style="cursor:pointer"><span class="study-tree-folder">📁</span><span class="txt"><span class="t">${esc(g.nome)}</span><span class="s">${p.done}/${p.total} assuntos · ${p.pct}%</span></span><span class="muted" style="font-size:20px">›</span></button>`}).join('')}</div>`);
-  $$('#sheet [data-study-group]').forEach(b=>b.onclick=()=>{ const gid=b.dataset.studyGroup; closeSheet(); setTimeout(()=>startSession('estudo',d,m.id,gid),120); });
+  $('#startStudySession')?.addEventListener('click',()=>{if(!podeExecutarDia(d))return;startSession('estudo',d,null,null);});
 }
 function setDayMateriasSheet(d){
   openSheet(`<h3>Matérias de ${DIAS_NOME[d]}</h3>
@@ -3081,17 +3097,19 @@ function editMateriaSheet(mid){
   };
 }
 function posEstudo(sess){
-  const m=S.materias.find(x=>String(x.id)===String(sess.refId));
-  const grupo=m?gruposMateria(m).find(g=>String(g.id)===String(sess.grupoId)):null;
-  const pend = m ? folhasConteudo(m,sess.grupoId).filter(c=>!c.done) : [];
+  const materiasDisponiveis=(S.materias||[]).map(m=>{
+    prepararEstruturaMateria(m);
+    const pend=folhasConteudo(m).filter(c=>!c.done);
+    return `<div class="card" style="padding:10px;margin:8px 0"><label class="rowitem" style="cursor:pointer"><input type="checkbox" data-estudo-materia="${esc(m.id)}" style="width:22px;height:22px"><div class="txt"><div class="t">${esc(m.nome)}</div><div class="s">Marcar que estudou esta matéria</div></div></label>${pend.length?`<details style="margin:4px 10px 6px 42px"><summary class="small" style="cursor:pointer;color:var(--accent2);font-weight:700">Selecionar assuntos pendentes (${pend.length})</summary><div style="margin-top:7px">${pend.map(c=>`<label class="rowitem" style="padding:8px 4px"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}" style="width:20px;height:20px"><div class="txt"><div class="s materia-content-name">${esc(caminhoConteudo(m,c))}</div></div></label>`).join('')}</div></details>`:'<p class="small muted" style="margin:4px 10px 6px 42px">Sem assuntos pendentes. Você ainda pode registrar a matéria.</p>'}</div>`;
+  }).join('');
   openSheet(`
     <h3>Sessão encerrada</h3>
     <div class="card"><div style="display:flex;justify-content:space-around;text-align:center">
       <div><div class="muted small">Tempo ativo</div><div class="mono" style="font-size:24px">${fmtHMS(sess.ativoMs/1000)}</div></div>
       <div><div class="muted small">Tempo pausado</div><div class="mono" style="font-size:24px">${fmtHMS(sess.pausedMs/1000)}</div></div>
     </div></div>
-    <p class="small muted">Marque somente os assuntos específicos estudados em <b>${esc(m?.nome||'esta matéria')} → ${esc(grupo?.nome||'conteúdo principal')}</b>:</p>
-    ${pend.length?pend.map(c=>`<label class="rowitem"><input type="checkbox" data-cid="${c.id}" style="width:22px;height:22px"><div class="txt"><div class="t materia-content-name">${esc(caminhoConteudo(m,c))}</div></div></label>`).join(''):'<p class="muted">Nenhum assunto específico pendente nesse conteúdo.</p>'}
+    <p class="small muted">Opcional: marque uma ou várias matérias e escolha os assuntos pendentes que estudou. Você também pode registrar uma sessão livre, sem selecionar nada.</p>
+    ${materiasDisponiveis||'<p class="muted">Nenhuma matéria cadastrada. A sessão será salva mesmo assim.</p>'}
     <label style="font-size:12.5px;color:var(--text-dim);font-weight:700">Foto/vídeo do estudo (opcional)</label>
     <div id="estProva" style="margin:7px 0 6px"></div>
     <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="estPostar" style="width:22px;height:22px"><div class="txt"><div class="t">Postar no feed</div><div class="s">Depois de finalizar, escolhe legenda e público/privado.</div></div></label>
@@ -3099,22 +3117,24 @@ function posEstudo(sess){
   `);
   let prova=null;
   const provaUpload=renderProvaPicker($('#estProva'), (url,tipo)=>{ prova={url,tipo}; });
+  const logId=uid();
   $('#finEstudo').onclick=async()=>{
-    try{ await provaUpload.wait(); }catch(e){ return toast(e?.message||'O vídeo não terminou de enviar.'); }
+    const botao=$('#finEstudo');if(!botao||botao.disabled)return;botao.disabled=true;botao.textContent='Salvando sessão…';
+    try{ await provaUpload.wait(); }catch(e){botao.disabled=false;botao.textContent='✅ Finalizar e registrar';return toast(e?.message||'O vídeo não terminou de enviar.');}
     if(!podeExecutarDia(sess.dia)) return closeSheet();
-    const marcados=$$('#sheet [data-cid]').filter(c=>c.checked).map(c=>c.dataset.cid);
-    if(m){
-      const fatia = marcados.length ? Math.round(sess.ativoMs/marcados.length) : 0;
-      folhasConteudo(m,sess.grupoId).forEach(c=>{ if(marcados.includes(c.id)){ c.done=true; c.tempoMs=(c.tempoMs||0)+fatia; c.concluidoEm=todayISO(); } });
-      save('estudo:materias');
-    }
-    S.estudoLogs.push({ materia:m?.nome||'Estudo', materiaId:sess.refId, grupo:grupo?.nome||'', grupoId:sess.grupoId||null, dateISO:todayISO(), updatedAt:Date.now(), ativoMs:sess.ativoMs, pausaMs:sess.pausedMs, conteudos:marcados, prova:prova?.url, provaTipo:prova?.tipo });
-    save('estudo:logs'); reportXP();
+    const materiasMarcadas=$$('#sheet [data-estudo-materia]:checked').map(c=>c.dataset.estudoMateria);
+    const topicosMarcados=$$('#sheet [data-estudo-topico]:checked').map(c=>({materiaId:c.dataset.mid,conteudoId:c.dataset.cid}));
+    const selecao=montarSelecaoEstudo(materiasMarcadas,topicosMarcados),fatias=dividirTempoEstudo(sess.ativoMs,selecao.topicos.length);
+    selecao.topicos.forEach((ref,i)=>{const materia=S.materias.find(m=>String(m.id)===ref.materiaId),conteudo=conteudosMateria(materia).find(c=>String(c.id)===ref.conteudoId);if(conteudo&&!conteudo.done){conteudo.done=true;conteudo.tempoMs=(conteudo.tempoMs||0)+fatias[i];conteudo.concluidoEm=todayISO();}});
+    if(selecao.topicos.length)await save('estudo:materias');
+    if(!S.estudoLogs.some(log=>log.id===logId))S.estudoLogs.push({id:logId,materia:selecao.materias.join(', ')||'Estudo livre',materiaId:selecao.materiaIds.length===1?selecao.materiaIds[0]:null,materiaIds:selecao.materiaIds,materias:selecao.materias,dateISO:todayISO(),updatedAt:Date.now(),ativoMs:sess.ativoMs,pausaMs:sess.pausedMs,conteudos:selecao.conteudos,conteudoNomes:selecao.conteudoNomes,conteudoRefs:selecao.topicos,prova:prova?.url,provaTipo:prova?.tipo});
+    await save('estudo:logs'); reportXP();
     let rec=null;
-    if(prova){ addRecordacao({tipo:'estudo', url:prova.url, midiaTipo:prova.tipo==='video'?'video':'image', texto:`Estudo: ${m?.nome||''}`}); rec=S.recordacoes[0]; }
+    const resumo=selecao.materias.length?`Estudo: ${selecao.materias.join(', ')}`:'Sessão de estudo livre';
+    if(prova){ await addRecordacao({tipo:'estudo', url:prova.url, midiaTipo:prova.tipo==='video'?'video':'image', texto:resumo}); rec=S.recordacoes[0]; }
     const postar=$('#estPostar')?.checked;
     closeSheet(); toast('Estudo registrado. Continue, recruta.'); renderEstudos();
-    if(postar && rec) setTimeout(()=>compartilharNoFeedSheet(rec), 300);
+    if(postar) setTimeout(()=>compartilharNoFeedSheet(rec||{tipo:'estudo',url:null,midiaTipo:null,texto:`${resumo} · ${fmtHMS(sess.ativoMs/1000)} ativo`}), 300);
   };
 }
 
