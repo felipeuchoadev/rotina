@@ -890,7 +890,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v189';
+const APP_BUILD = 'redzone-v190';
 const APP_VERSION_LABEL = 'v1.7';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -2791,14 +2791,14 @@ function montarSelecaoEstudo(materiasMarcadas=[], topicosMarcados=[]){
     prepararEstruturaMateria(materia);
     for(const conteudo of folhasConteudo(materia)){
       const key=`${mid}\u0000${String(conteudo.id)}`;
-      if(!topicoKeys.has(key)||conteudo.done)continue;
+      if(!topicoKeys.has(key))continue;
       materiaIds.add(mid);
       const grupo=gruposMateria(materia).find(g=>String(g.id)===String(conteudo.grupoId));
-      topicos.push({materiaId:mid,materia:materia.nome,conteudoId:String(conteudo.id),grupoId:conteudo.grupoId,nome:`${grupo?.nome?grupo.nome+' → ':''}${caminhoConteudo(materia,conteudo)}`});
+      topicos.push({materiaId:mid,materia:materia.nome,conteudoId:String(conteudo.id),grupoId:conteudo.grupoId,jaConcluido:Boolean(conteudo.done),nome:`${grupo?.nome?grupo.nome+' → ':''}${caminhoConteudo(materia,conteudo)}`});
     }
   }
   const materias=(S.materias||[]).filter(m=>materiaIds.has(String(m.id)));
-  return {materiaIds:materias.map(m=>String(m.id)),materias:materias.map(m=>m.nome),topicos,conteudos:topicos.map(c=>c.conteudoId),conteudoNomes:topicos.map(c=>c.nome)};
+  return {materiaIds:materias.map(m=>String(m.id)),materias:materias.map(m=>m.nome),topicos,conteudos:topicos.filter(c=>!c.jaConcluido).map(c=>c.conteudoId),conteudoNomes:topicos.map(c=>c.nome)};
 }
 function dividirTempoEstudo(tempoMs,quantidade){
   const n=Math.max(0,Math.floor(Number(quantidade)||0));if(!n)return[];
@@ -3099,8 +3099,8 @@ function editMateriaSheet(mid){
 function posEstudo(sess){
   const materiasDisponiveis=(S.materias||[]).map(m=>{
     prepararEstruturaMateria(m);
-    const pend=folhasConteudo(m).filter(c=>!c.done);
-    return `<div class="card" style="padding:10px;margin:8px 0"><label class="rowitem" style="cursor:pointer"><input type="checkbox" data-estudo-materia="${esc(m.id)}" style="width:22px;height:22px"><div class="txt"><div class="t">${esc(m.nome)}</div><div class="s">Marcar que estudou esta matéria</div></div></label>${pend.length?`<details style="margin:4px 10px 6px 42px"><summary class="small" style="cursor:pointer;color:var(--accent2);font-weight:700">Selecionar assuntos pendentes (${pend.length})</summary><div style="margin-top:7px">${pend.map(c=>`<label class="rowitem" style="padding:8px 4px"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}" style="width:20px;height:20px"><div class="txt"><div class="s materia-content-name">${esc(caminhoConteudo(m,c))}</div></div></label>`).join('')}</div></details>`:'<p class="small muted" style="margin:4px 10px 6px 42px">Sem assuntos pendentes. Você ainda pode registrar a matéria.</p>'}</div>`;
+    const assuntos=folhasConteudo(m);
+    return `<div class="card" style="padding:10px;margin:8px 0"><label class="rowitem" style="cursor:pointer"><input type="checkbox" data-estudo-materia="${esc(m.id)}" style="width:22px;height:22px"><div class="txt"><div class="t">${esc(m.nome)}</div><div class="s">Marcar que estudou esta matéria</div></div></label>${assuntos.length?`<details style="margin:4px 10px 6px 42px"><summary class="small" style="cursor:pointer;color:var(--accent2);font-weight:700">Selecionar assuntos (${assuntos.length})</summary><div style="margin-top:7px">${assuntos.map(c=>`<label class="rowitem" style="padding:8px 4px"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}" style="width:20px;height:20px"><div class="txt"><div class="s materia-content-name">${esc(caminhoConteudo(m,c))}${c.done?' · ✅ já concluído (revisão)':''}</div></div></label>`).join('')}</div></details>`:'<p class="small muted" style="margin:4px 10px 6px 42px">Sem assuntos cadastrados. Você ainda pode registrar a matéria.</p>'}</div>`;
   }).join('');
   openSheet(`
     <h3>Sessão encerrada</h3>
@@ -3125,7 +3125,7 @@ function posEstudo(sess){
     const materiasMarcadas=$$('#sheet [data-estudo-materia]:checked').map(c=>c.dataset.estudoMateria);
     const topicosMarcados=$$('#sheet [data-estudo-topico]:checked').map(c=>({materiaId:c.dataset.mid,conteudoId:c.dataset.cid}));
     const selecao=montarSelecaoEstudo(materiasMarcadas,topicosMarcados),fatias=dividirTempoEstudo(sess.ativoMs,selecao.topicos.length);
-    selecao.topicos.forEach((ref,i)=>{const materia=S.materias.find(m=>String(m.id)===ref.materiaId),conteudo=conteudosMateria(materia).find(c=>String(c.id)===ref.conteudoId);if(conteudo&&!conteudo.done){conteudo.done=true;conteudo.tempoMs=(conteudo.tempoMs||0)+fatias[i];conteudo.concluidoEm=todayISO();}});
+    selecao.topicos.forEach((ref,i)=>{const materia=S.materias.find(m=>String(m.id)===ref.materiaId),conteudo=conteudosMateria(materia).find(c=>String(c.id)===ref.conteudoId);if(conteudo){if(!conteudo.done){conteudo.done=true;conteudo.concluidoEm=todayISO();}conteudo.tempoMs=(conteudo.tempoMs||0)+fatias[i];}});
     if(selecao.topicos.length)await save('estudo:materias');
     if(!S.estudoLogs.some(log=>log.id===logId))S.estudoLogs.push({id:logId,materia:selecao.materias.join(', ')||'Estudo livre',materiaId:selecao.materiaIds.length===1?selecao.materiaIds[0]:null,materiaIds:selecao.materiaIds,materias:selecao.materias,dateISO:todayISO(),updatedAt:Date.now(),ativoMs:sess.ativoMs,pausaMs:sess.pausedMs,conteudos:selecao.conteudos,conteudoNomes:selecao.conteudoNomes,conteudoRefs:selecao.topicos,prova:prova?.url,provaTipo:prova?.tipo});
     await save('estudo:logs'); reportXP();

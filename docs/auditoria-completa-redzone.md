@@ -63,7 +63,7 @@ Regressão: `test-async-router.js` verifica a rejeição usando um servidor Expr
 ## Sessões de estudo sem restrição prévia — 28/10/2026
 
 - A sessão agora inicia pelo cronômetro sem exigir escolha de matéria, pasta ou assunto; o plano semanal segue disponível como referência.
-- Ao finalizar, a pessoa pode marcar nenhuma, uma ou várias matérias e assuntos pendentes de matérias diferentes. O tempo ativo é distribuído entre os assuntos marcados sem perder milissegundos pelo arredondamento.
+- Ao finalizar, a pessoa pode marcar nenhuma, uma ou várias matérias e assuntos de matérias diferentes, inclusive assuntos já concluídos para registrar revisão. Só assuntos ainda não concluídos geram XP de conclusão novamente. O tempo ativo é distribuído entre os assuntos marcados sem perder milissegundos pelo arredondamento.
 - O registro guarda todas as matérias e referências de assunto, e os indicadores do dia, minutos por matéria, previsão, extrato de XP e resumo diário reconhecem o novo formato e continuam lendo sessões antigas.
 - O teste de matérias cobre sessão livre, seleção de assuntos em duas matérias, preservação de compatibilidade e divisão exata do tempo.
 
