@@ -890,8 +890,8 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v190';
-const APP_VERSION_LABEL = 'v1.7';
+const APP_BUILD = 'redzone-v192';
+const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
 function _syncPodeRender(){ const a=document.activeElement; return !_mediaUploadBusy&&!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName||'')); }
@@ -2782,23 +2782,20 @@ function prepararEstruturaMateria(m){
   m.conteudos.forEach(c=>{ const vistos=new Set([String(c.id)]); let atual=c; while(atual.parentId){ const pid=String(atual.parentId); if(vistos.has(pid)){delete c.parentId;mudou=true;break;} vistos.add(pid); atual=porId.get(pid); if(!atual)break;} });
   return mudou;
 }
-function montarSelecaoEstudo(materiasMarcadas=[], topicosMarcados=[]){
-  const materiaIds=new Set((materiasMarcadas||[]).map(String));
+function montarSelecaoEstudo(materiaId, topicosMarcados=[]){
+  const materia=S.materias.find(m=>String(m.id)===String(materiaId));
+  if(!materia)return {materiaIds:[],materias:[],topicos:[],conteudos:[],conteudoNomes:[]};
+  const mid=String(materia.id);
   const topicoKeys=new Set((topicosMarcados||[]).map(x=>`${String(x.materiaId)}\u0000${String(x.conteudoId)}`));
   const topicos=[];
-  for(const materia of (S.materias||[])){
-    const mid=String(materia.id);
-    prepararEstruturaMateria(materia);
-    for(const conteudo of folhasConteudo(materia)){
-      const key=`${mid}\u0000${String(conteudo.id)}`;
-      if(!topicoKeys.has(key))continue;
-      materiaIds.add(mid);
-      const grupo=gruposMateria(materia).find(g=>String(g.id)===String(conteudo.grupoId));
-      topicos.push({materiaId:mid,materia:materia.nome,conteudoId:String(conteudo.id),grupoId:conteudo.grupoId,jaConcluido:Boolean(conteudo.done),nome:`${grupo?.nome?grupo.nome+' → ':''}${caminhoConteudo(materia,conteudo)}`});
-    }
+  prepararEstruturaMateria(materia);
+  for(const conteudo of folhasConteudo(materia)){
+    const key=`${mid}\u0000${String(conteudo.id)}`;
+    if(!topicoKeys.has(key))continue;
+    const grupo=gruposMateria(materia).find(g=>String(g.id)===String(conteudo.grupoId));
+    topicos.push({materiaId:mid,materia:materia.nome,conteudoId:String(conteudo.id),grupoId:conteudo.grupoId,jaConcluido:Boolean(conteudo.done),nome:`${grupo?.nome?grupo.nome+' → ':''}${caminhoConteudo(materia,conteudo)}`});
   }
-  const materias=(S.materias||[]).filter(m=>materiaIds.has(String(m.id)));
-  return {materiaIds:materias.map(m=>String(m.id)),materias:materias.map(m=>m.nome),topicos,conteudos:topicos.filter(c=>!c.jaConcluido).map(c=>c.conteudoId),conteudoNomes:topicos.map(c=>c.nome)};
+  return {materiaIds:[mid],materias:[materia.nome],topicos,conteudos:topicos.filter(c=>!c.jaConcluido).map(c=>c.conteudoId),conteudoNomes:topicos.map(c=>c.nome)};
 }
 function dividirTempoEstudo(tempoMs,quantidade){
   const n=Math.max(0,Math.floor(Number(quantidade)||0));if(!n)return[];
@@ -2859,7 +2856,7 @@ function renderEstudos(){
     <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px">
       <h2 class="section-title" style="margin:0">Semana</h2>${editToggleHint()}
     </div>
-    <p class="small muted">O plano semanal é uma referência. Inicie o cronômetro sem escolher matéria e registre tudo o que estudou ao finalizar. ${edit?'Edite matérias/dias no lápis.':''}</p>
+    <p class="small muted">Toque no play ao lado da matéria para iniciar. Ao finalizar, você pode registrar vários assuntos daquela mesma matéria. ${edit?'Edite matérias/dias no lápis.':''}</p>
     <div class="days" id="estDays">${DIAS.map(d=>dayChip(d,estudoDiaSel)).join('')}</div>
     <div id="estDia"></div>
     <h2 class="section-title">Previsão de conclusão</h2>
@@ -2929,7 +2926,6 @@ function renderEstudoDia(){
   const edit=S.config.editMode; const d=estudoDiaSel;
   const ids=S.estudoSemana[d]||[];
   let h=`<div class="card"><div class="h">${DIAS_NOME[d]} ${edit?`<button class="btn sm" id="setDayMat">definir matérias</button>`:''}</div>`;
-  if(!edit&&d===hojeDia())h+=`<button class="btn ok" id="startStudySession" style="width:100%;margin:4px 0 10px">▶ Iniciar sessão de estudo</button><p class="small muted" style="margin:0 0 8px">Inicie sem escolher matéria. No final, você registra uma ou várias matérias e assuntos.</p>`;
   if(!ids.length) h+=`<p class="muted small">Sem matéria nesse dia.</p>`;
   ids.forEach(mid=>{
     const m=S.materias.find(x=>x.id===mid); if(!m) return;
@@ -2942,15 +2938,14 @@ function renderEstudoDia(){
       <div class="txt"><div class="t">${esc(m.nome)}</div>
         <div class="s materia-content-name">${prox?`Próximo: ${proxGrupo?esc(proxGrupo.nome)+' → ':''}${esc(caminhoConteudo(m,prox))}`:'✅ Tudo concluído'} — ${conts.filter(c=>c.done).length}/${conts.length} assuntos · ${gruposMateria(m).length} conteúdos</div>
         ${feito?`<div class="s" style="color:var(--ok)">✅ Estudado hoje · ${mins} min</div>`:''}</div>${miniaturaRegistro(logMidia)}
-      ${edit ? `<button class="pencil" data-redomat="${m.id}">↻</button>` : ''}
+      ${!edit&&d===hojeDia()?`<button type="button" class="btn sm" data-startmat="${esc(m.id)}" aria-label="Iniciar estudo de ${esc(m.nome)}">▶ Estudar</button>`:''}
     </div>`;
   });
   h+=`</div>`;
   $('#estDia').innerHTML=h;
   ativarMiniaturasRegistro($('#estDia'));
-  if(edit){ $('#setDayMat').onclick=()=>setDayMateriasSheet(d);
-    $$('#estDia [data-redomat]').forEach(b=>b.onclick=()=>{ escolherGrupoEstudo(d,b.dataset.redomat); }); }
-  $('#startStudySession')?.addEventListener('click',()=>{if(!podeExecutarDia(d))return;startSession('estudo',d,null,null);});
+  if(edit)$('#setDayMat').onclick=()=>setDayMateriasSheet(d);
+  $$('#estDia [data-startmat]').forEach(b=>b.onclick=()=>{if(!podeExecutarDia(d))return;startSession('estudo',d,b.dataset.startmat,null);});
 }
 function setDayMateriasSheet(d){
   openSheet(`<h3>Matérias de ${DIAS_NOME[d]}</h3>
@@ -3097,19 +3092,19 @@ function editMateriaSheet(mid){
   };
 }
 function posEstudo(sess){
-  const materiasDisponiveis=(S.materias||[]).map(m=>{
-    prepararEstruturaMateria(m);
-    const assuntos=folhasConteudo(m);
-    return `<div class="card" style="padding:10px;margin:8px 0"><label class="rowitem" style="cursor:pointer"><input type="checkbox" data-estudo-materia="${esc(m.id)}" style="width:22px;height:22px"><div class="txt"><div class="t">${esc(m.nome)}</div><div class="s">Marcar que estudou esta matéria</div></div></label>${assuntos.length?`<details style="margin:4px 10px 6px 42px"><summary class="small" style="cursor:pointer;color:var(--accent2);font-weight:700">Selecionar assuntos (${assuntos.length})</summary><div style="margin-top:7px">${assuntos.map(c=>`<label class="rowitem" style="padding:8px 4px"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}" style="width:20px;height:20px"><div class="txt"><div class="s materia-content-name">${esc(caminhoConteudo(m,c))}${c.done?' · ✅ já concluído (revisão)':''}</div></div></label>`).join('')}</div></details>`:'<p class="small muted" style="margin:4px 10px 6px 42px">Sem assuntos cadastrados. Você ainda pode registrar a matéria.</p>'}</div>`;
-  }).join('');
+  const m=S.materias.find(x=>String(x.id)===String(sess.refId));
+  if(!m){toast('A matéria desta sessão não está mais disponível.');return;}
+  prepararEstruturaMateria(m);
+  const assuntos=folhasConteudo(m);
+  const assuntosHtml=assuntos.length?`<details open style="margin:8px 0"><summary class="small" style="cursor:pointer;color:var(--accent2);font-weight:800">Assuntos de ${esc(m.nome)} (${assuntos.length})</summary><div style="margin-top:7px">${assuntos.map(c=>{const grupo=gruposMateria(m).find(g=>String(g.id)===String(c.grupoId));return `<label class="rowitem" style="padding:8px 4px"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}" style="width:20px;height:20px"><div class="txt"><div class="s materia-content-name">${esc(grupo?.nome?grupo.nome+' → '+caminhoConteudo(m,c):caminhoConteudo(m,c))}${c.done?' · ✅ já concluído (revisão)':''}</div></div></label>`}).join('')}</div></details>`:'<p class="small muted">Esta matéria ainda não tem assuntos cadastrados. A sessão será registrada mesmo assim.</p>';
   openSheet(`
     <h3>Sessão encerrada</h3>
     <div class="card"><div style="display:flex;justify-content:space-around;text-align:center">
       <div><div class="muted small">Tempo ativo</div><div class="mono" style="font-size:24px">${fmtHMS(sess.ativoMs/1000)}</div></div>
       <div><div class="muted small">Tempo pausado</div><div class="mono" style="font-size:24px">${fmtHMS(sess.pausedMs/1000)}</div></div>
     </div></div>
-    <p class="small muted">Opcional: marque uma ou várias matérias e escolha os assuntos pendentes que estudou. Você também pode registrar uma sessão livre, sem selecionar nada.</p>
-    ${materiasDisponiveis||'<p class="muted">Nenhuma matéria cadastrada. A sessão será salva mesmo assim.</p>'}
+    <p class="small muted">Matéria: <b>${esc(m.nome)}</b>. Selecione um ou vários assuntos que estudou ou revisou nesta sessão. A seleção é opcional.</p>
+    ${assuntosHtml}
     <label style="font-size:12.5px;color:var(--text-dim);font-weight:700">Foto/vídeo do estudo (opcional)</label>
     <div id="estProva" style="margin:7px 0 6px"></div>
     <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="estPostar" style="width:22px;height:22px"><div class="txt"><div class="t">Postar no feed</div><div class="s">Depois de finalizar, escolhe legenda e público/privado.</div></div></label>
@@ -3122,9 +3117,8 @@ function posEstudo(sess){
     const botao=$('#finEstudo');if(!botao||botao.disabled)return;botao.disabled=true;botao.textContent='Salvando sessão…';
     try{ await provaUpload.wait(); }catch(e){botao.disabled=false;botao.textContent='✅ Finalizar e registrar';return toast(e?.message||'O vídeo não terminou de enviar.');}
     if(!podeExecutarDia(sess.dia)) return closeSheet();
-    const materiasMarcadas=$$('#sheet [data-estudo-materia]:checked').map(c=>c.dataset.estudoMateria);
     const topicosMarcados=$$('#sheet [data-estudo-topico]:checked').map(c=>({materiaId:c.dataset.mid,conteudoId:c.dataset.cid}));
-    const selecao=montarSelecaoEstudo(materiasMarcadas,topicosMarcados),fatias=dividirTempoEstudo(sess.ativoMs,selecao.topicos.length);
+    const selecao=montarSelecaoEstudo(sess.refId,topicosMarcados),fatias=dividirTempoEstudo(sess.ativoMs,selecao.topicos.length);
     selecao.topicos.forEach((ref,i)=>{const materia=S.materias.find(m=>String(m.id)===ref.materiaId),conteudo=conteudosMateria(materia).find(c=>String(c.id)===ref.conteudoId);if(conteudo){if(!conteudo.done){conteudo.done=true;conteudo.concluidoEm=todayISO();}conteudo.tempoMs=(conteudo.tempoMs||0)+fatias[i];}});
     if(selecao.topicos.length)await save('estudo:materias');
     if(!S.estudoLogs.some(log=>log.id===logId))S.estudoLogs.push({id:logId,materia:selecao.materias.join(', ')||'Estudo livre',materiaId:selecao.materiaIds.length===1?selecao.materiaIds[0]:null,materiaIds:selecao.materiaIds,materias:selecao.materias,dateISO:todayISO(),updatedAt:Date.now(),ativoMs:sess.ativoMs,pausaMs:sess.pausedMs,conteudos:selecao.conteudos,conteudoNomes:selecao.conteudoNomes,conteudoRefs:selecao.topicos,prova:prova?.url,provaTipo:prova?.tipo});
@@ -3768,6 +3762,7 @@ function ativarCampoHorario(id){
   el.addEventListener('blur',()=>{ const hora=normalizarHorario(el.value); if(hora!==null) el.value=hora; });
 }
 // clicar num dia: editar atividades (modo edição) ou visualizar
+const _rotinaCheckPendencias=new Set();
 function diaRotinaSheet(iso){
   const hoje=todayISO();
   const past=iso<hoje, isToday=iso===hoje;
@@ -3781,7 +3776,7 @@ function diaRotinaSheet(iso){
   // Dia futuro = SÓ visualização (dá pra planejar no modo edição, mas NÃO finalizar).
   const podeMarcar = isToday;
   const linhas = acts.length ? acts.map(a=>{const feito=atividadeConcluidaNaData(a,iso);return `<div class="rowitem ${feito?'done':''}">
-      <div class="chk" data-actchk="${a.id}" style="${podeMarcar?'':'opacity:.5'}">${feito?'✓':''}</div>
+      <div class="chk" role="checkbox" tabindex="${podeMarcar?'0':'-1'}" aria-checked="${feito}" data-actchk="${a.id}" data-act-date="${iso}" style="${podeMarcar?'':'opacity:.5'}">${feito?'✓':''}</div>
       <div class="txt"><div class="t">${esc(a.nome)}</div>${a.hora?`<div class="s mono">⏰ ${a.hora}</div>`:''}${a.descricao?`<div class="activity-description">${esc(a.descricao)}</div>`:''}${a.midiaUrl?`<img class="chat-media" src="${esc(a.midiaUrl)}" alt="Comprovação da atividade">`:''}</div>
       ${editable?`<button class="pencil" data-actedit="${a.id}" aria-label="Editar atividade">✏️</button><button class="pencil" data-actdel="${a.id}" aria-label="Excluir atividade">🗑️</button>`:''}
     </div>`}).join('') : `<p class="muted small">Nenhuma atividade nesse dia.${editable?' Adicione abaixo.':''}</p>`;
@@ -3813,7 +3808,21 @@ function diaRotinaSheet(iso){
   }
   openSheet(sheet);
   ativarCampoHorario('actHora');
-  $$('#sheet [data-actchk]').forEach(b=>b.onclick=async()=>{ if(!podeMarcar) return toast(iso<hoje?'⛔ O passado já fechou. Disciplina se prova hoje.':'⛔ Sem atalhos: essa atividade só vale quando o dia chegar.'); const a=(S.rotinaDias[iso]||[]).find(x=>x.id===b.dataset.actchk); if(a&&b.dataset.saving!=='1'){b.dataset.saving='1';b.disabled=true;const feito=!atividadeConcluidaNaData(a,iso);definirConclusaoAtividade(a,feito,iso);if(iso===hoje)atualizaRotinaHist(false);try{await salvarConclusaoAtividadeRotina(a,feito,iso)}catch(e){toast(e.message||'Não foi possível salvar a marcação.')}finally{delete b.dataset.saving}if(iso===hoje){renderRotinaList();manageSiren();}diaRotinaSheet(iso);renderCalendarioRotina();} });
+  $$('#sheet [data-actchk]').forEach(b=>{
+    const alternar=async()=>{
+      if(!podeMarcar)return toast(iso<hoje?'⛔ O passado já fechou. Disciplina se prova hoje.':'⛔ Sem atalhos: essa atividade só vale quando o dia chegar.');
+      const a=(S.rotinaDias[iso]||[]).find(x=>String(x.id)===String(b.dataset.actchk)),chave=`${iso}:${b.dataset.actchk}`;
+      if(!a||_rotinaCheckPendencias.has(chave))return;
+      _rotinaCheckPendencias.add(chave);
+      const feito=!atividadeConcluidaNaData(a,iso);definirConclusaoAtividade(a,feito,iso);
+      b.closest('.rowitem')?.classList.toggle('done',feito);b.textContent=feito?'✓':'';b.setAttribute('aria-checked',String(feito));b.setAttribute('aria-disabled','true');b.style.pointerEvents='none';
+      if(iso===hoje)atualizaRotinaHist(false);
+      try{await salvarConclusaoAtividadeRotina(a,feito,iso)}catch(e){toast(e.message||'Não foi possível salvar a marcação.')}
+      finally{_rotinaCheckPendencias.delete(chave);b.removeAttribute('aria-disabled');b.style.pointerEvents='';}
+      if(!_rotinaCheckPendencias.size){if(iso===hoje){renderRotinaList();manageSiren();}if($(`#sheet [data-act-date="${iso}"]`))diaRotinaSheet(iso);renderCalendarioRotina();}
+    };
+    b.onclick=alternar;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alternar();}};
+  });
   if(editable){
     $('#actRep').onchange=()=>$('#actRepXWrap').style.display=$('#actRep').value==='x'?'block':'none';
     $('#actAddVarios').onclick=()=>adicionarAtividadeDiasSheet([iso]);
@@ -3856,12 +3865,26 @@ function renderRotinaList(){
     const done=atividadeConcluidaNaData(r,hoje);
     return `<div class="rowitem ${done?'done':''}" ${!r.hora?`data-rot-order="${r.id}"`:''}>
       ${!r.hora?`<button type="button" class="rotina-drag" data-rot-drag="${r.id}" aria-label="Arrastar ${esc(r.nome)} para reordenar" title="Arraste para mudar a ordem">≡</button>`:''}
-      <div class="chk" data-togh="${r.id}">${done?'✓':''}</div>
+      <div class="chk" role="checkbox" tabindex="0" aria-checked="${done}" data-togh="${r.id}">${done?'✓':''}</div>
       <div class="txt"><div class="t">${esc(r.nome)}</div><div class="s mono">${r.hora||'--:--'}</div>${r.descricao?`<div class="activity-description">${esc(r.descricao)}</div>`:''}${r.provaUrl?(r.provaTipo==='video'?`<video class="chat-media" src="${esc(r.provaUrl)}" controls playsinline></video>`:`<img class="chat-media" src="${esc(r.provaUrl)}" alt="Registro da atividade" draggable="false">`):''}</div>
       ${!done?`<button class="pencil" data-toghmedia="${r.id}" aria-label="Concluir com foto ou vídeo" title="Concluir com mídia">📷</button>`:''}
       ${edit?`<button class="pencil" data-edh="${r.id}">✏️</button><button class="pencil" data-delh="${r.id}">🗑️</button>`:''}
     </div>`; }).join('') : `<p class="muted small">Sem hábitos. ${edit?'Adicione (ex: Tomar banho 06:30).':'Ative o modo edição pra montar.'}</p>`;
-  $$('#rotinaList [data-togh]').forEach(b=>b.onclick=async()=>{ const r=(S.rotinaDias[hoje]||[]).find(x=>String(x.id)===String(b.dataset.togh)); if(!r||b.dataset.saving==='1') return; b.dataset.saving='1'; b.disabled=true;b.setAttribute('aria-busy','true');const feito=!atividadeConcluidaNaData(r,hoje);definirConclusaoAtividade(r,feito,hoje); atualizaRotinaHist(false); try{ await salvarConclusaoAtividadeRotina(r,feito,hoje); }catch(e){toast(e.message||'Não foi possível salvar a marcação.')}finally{ if(b.isConnected){delete b.dataset.saving;b.disabled=false;b.removeAttribute('aria-busy');} } manageSiren(); if($('#rotinaCal')) renderCalendarioRotina(); renderRotinaList(); });
+  $$('#rotinaList [data-togh]').forEach(b=>{
+    const alternar=async()=>{
+      const r=(S.rotinaDias[hoje]||[]).find(x=>String(x.id)===String(b.dataset.togh)),chave=`${hoje}:${b.dataset.togh}`;
+      if(!r||_rotinaCheckPendencias.has(chave))return;
+      _rotinaCheckPendencias.add(chave);
+      const feito=!atividadeConcluidaNaData(r,hoje);definirConclusaoAtividade(r,feito,hoje);
+      b.closest('.rowitem')?.classList.toggle('done',feito);b.textContent=feito?'✓':'';b.setAttribute('aria-checked',String(feito));b.setAttribute('aria-busy','true');b.style.pointerEvents='none';
+      atualizaRotinaHist(false);
+      try{await salvarConclusaoAtividadeRotina(r,feito,hoje)}catch(e){toast(e.message||'Não foi possível salvar a marcação.')}
+      finally{_rotinaCheckPendencias.delete(chave);if(b.isConnected){b.removeAttribute('aria-busy');b.style.pointerEvents='';}}
+      manageSiren();if($('#rotinaCal'))renderCalendarioRotina();
+      if(!_rotinaCheckPendencias.size)renderRotinaList();
+    };
+    b.onclick=alternar;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alternar();}};
+  });
   $$('#rotinaList [data-toghmedia]').forEach(b=>b.onclick=()=>{const r=(S.rotinaDias[hoje]||[]).find(x=>x.id===b.dataset.toghmedia);if(!r)return;const input=document.createElement('input');input.type='file';input.accept='image/*,video/*';input.onchange=async()=>{const f=input.files?.[0];if(!f)return;toast('Enviando registro…');try{const up=await uploadMedia(f);r.provaUrl=up.url;r.provaTipo=up.tipo;definirConclusaoAtividade(r,true,hoje);atualizaRotinaHist();renderRotinaList();manageSiren();if($('#rotinaCal'))renderCalendarioRotina();await save('rotina:dias');toast('Atividade concluída com mídia. ✅')}catch(e){toast(e.message||'Não foi possível enviar a mídia.')}};input.click()});
   ativarOrdenacaoRotinaSemHorario(hoje);
   if(edit){
@@ -4484,7 +4507,7 @@ function handleDeepLink(){
     if(parts.reset){ resetarSenhaSheet(parts.reset); return; }
     if(parts.post){ go('batalha'); abrirPost(parts.post,parts.comment||null); }
     else if(parts.u){ go('batalha'); abrirPerfil(parts.u); }
-    else if(parts.dm){ go('batalha'); abrirChat(parts.dm); }
+    else if(parts.dm){ go('batalha'); abrirChat(parts.dm).then(()=>{if(parts.reply==='1')setTimeout(()=>$('#chatTxt')?.focus(),250)}); }
     else if(parts.noti!==undefined){ go('batalha'); setTimeout(abrirNotificacoes,250); }
     else if(parts.tab){ go(parts.tab); }
   }catch(e){}
@@ -4849,7 +4872,7 @@ function renderPerfilConfig(){
     </div>`;
   $('#cfEdit').onchange=e=>{ S.config.editMode=e.target.checked; save('config'); toast(e.target.checked?'Modo edição ON':'Modo edição OFF'); };
   $('#cfPriv').onchange=async e=>{ S.profile.privado=e.target.checked; try{ await api('/perfil',{method:'PATCH',body:{privado:e.target.checked}}); toast(e.target.checked?'Perfil agora é privado.':'Perfil agora é público.'); }catch(err){ toast('Falha ao salvar.'); } };
-  $('#cfNotif').onchange=async e=>{if(!e.target.checked){S.config.notif=false;await save('config');if(window.RedzoneNative?.syncReminders)window.RedzoneNative.syncReminders('[]');return}if(window.RedzoneNative?.requestNotificationPermission){e.target.checked=!!S.config.notif;window.RedzoneNative.requestNotificationPermission();return toast('Confirme a permissão na janela do Android.')}if(!('Notification'in window)){e.target.checked=false;S.config.notif=false;await save('config');return toast('Este aparelho não oferece notificações.')}const perm=await Notification.requestPermission();if(perm!=='granted'){e.target.checked=false;S.config.notif=false;await save('config');toast('Notificações continuam desligadas. Autorize nas configurações do aparelho.');return}S.config.notif=true;await save('config');subscribePush();toast('Notificações ligadas.')};
+  $('#cfNotif').onchange=async e=>{if(!e.target.checked){S.config.notif=false;await save('config');if(window.RedzoneNative?.syncReminders)window.RedzoneNative.syncReminders('[]');return}if(window.RedzoneNative?.requestNotificationPermission){e.target.checked=!!S.config.notif;window.RedzoneNative.requestNotificationPermission();return toast('Confirme a permissão na janela do Android.')}if(!('Notification'in window)){e.target.checked=false;S.config.notif=false;await save('config');return toast('Este aparelho não oferece notificações.')}const perm=await Notification.requestPermission();if(perm!=='granted'){e.target.checked=false;S.config.notif=false;await save('config');toast('Notificações continuam desligadas. Autorize nas configurações do aparelho.');return}S.config.notif=true;await save('config');const r=await subscribePush();if(r.ok)toast('Notificações ligadas neste navegador.');else{e.target.checked=false;S.config.notif=false;await save('config');toast('Permissão concedida, mas não foi possível registrar o push: '+(r.motivo||'erro'),6000)}};
   $('#cfTry').onchange=async e=>{ S.config.tryHard=e.target.checked; if(e.target.checked&&'Notification' in window&&Notification.permission!=='granted'){ const perm=await Notification.requestPermission(); if(perm==='granted'){ S.config.notif=true; subscribePush(); toast('Try Hard e notificações autorizados.'); } else toast('Try Hard ligado, mas o celular bloqueou as notificações. Autorize nas configurações do REDZONE no aparelho.'); } save('config'); startTryHard(); };
   $('#cfSomNotif').onclick=somNotificacaoSheet;
   $('#cfTryOpts').onclick=tryHardOpcoesSheet;
@@ -4867,7 +4890,7 @@ function centralNotificacoesSheet(){
   if(nativo){status.textContent='Este APK usa notificações locais do Android. O servidor ainda não registra uma inscrição nativa de push para este aparelho; o teste fechado abaixo não valida o APK.';btnPush.disabled=true;btnPush.title='Push remoto nativo precisa de integração Firebase/FCM no APK.';}
   else api('/push/status').then(r=>{status.textContent=r.pronto?`Push de navegador ativo em ${r.dispositivos} dispositivo(s).`:`Push em segundo plano não está pronto (${r.dispositivos||0} dispositivo(s) inscrito(s)).`}).catch(()=>{status.textContent='Não foi possível consultar o status do push no servidor.'});
   $('#notifTesteLocal').onclick=()=>{if(!S.config.notif)return toast('Ative as notificações primeiro.');if(notify('REDZONE — Teste local','Este aparelho aceitou a solicitação de notificação.','inicio',true))toast('Solicitação de aviso local enviada ao aparelho.');else toast('O aparelho não aceitou a notificação. Verifique a permissão nas configurações.')};
-  btnPush.onclick=async()=>{btnPush.disabled=true;try{const r=await api('/push/test',{method:'POST'});status.textContent=`Teste de push aceito pelo servidor. Deve chegar em cerca de ${r.emSegundos||8} segundos; feche o app e aguarde.`;toast('Servidor agendou o Web Push. Feche o app e aguarde.')}catch(e){status.textContent=e?.data?.erro||e?.message||'Falha ao solicitar o Web Push.';toast(status.textContent,5000)}finally{btnPush.disabled=false}};
+  btnPush.onclick=async()=>{btnPush.disabled=true;try{const r=await api('/push/test',{method:'POST'});status.textContent=`Push enviado agora: ${r.entrega?.enviados||0} dispositivo(s) aceitou(aram), ${r.entrega?.falhas||0} falha(s).`;toast('Teste de notificação enviado. Confira a barra do aparelho.')}catch(e){const entrega=e?.data?.entrega;status.textContent=entrega?`Falha no envio: ${entrega.enviados||0} enviado(s), ${entrega.falhas||0} falha(s)${entrega.codigosErro?.length?' (HTTP '+entrega.codigosErro.join(', ')+')':''}. Reative a inscrição neste aparelho.`:(e?.data?.erro||e?.message||'Falha ao solicitar o Web Push.');toast(status.textContent,6000)}finally{btnPush.disabled=false}};
 }
 function widgetsSheet(){
   const nativo=!!window.RedzoneNative?.pinWidget;
@@ -5208,8 +5231,9 @@ function connectSocket(){
         $('#chatMsgs').scrollTop=$('#chatMsgs').scrollHeight;
         api('/dm/'+encodeURIComponent(_chatUser)).then(atualizarBadgeDM).catch(()=>{}); limparNotifDM(_chatUser);
       } else if(!S?.profile?.isAdmin&&!sessionStorage.getItem('rz:admin:returnToken')) {
-        tocarSomNotif('mensagens');
-        toast('💬 '+nome+': '+(m.texto||'Enviou uma mídia').slice(0,40));
+        const resumo=(m.texto||'Enviou uma mídia').slice(0,80);
+        if(window.RedzoneNative?.showNotification)notify('💬 '+nome,resumo,'#dm='+encodeURIComponent(m.de?.username||''),true);
+        else { tocarSomNotif('mensagens'); toast('💬 '+nome+': '+resumo); }
         atualizarBadgeDM();
       }
     });

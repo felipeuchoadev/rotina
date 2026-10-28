@@ -12,7 +12,7 @@ pushRouter.use(exigirAuth);
 
 pushRouter.get('/status', async (req,res)=>{
   const dispositivos=await prisma.pushSub.count({where:{usuarioId:req.userId}});
-  res.set('Cache-Control','no-store').json({ativo:pushAtivo,dispositivos,pronto:pushAtivo&&dispositivos>0});
+  res.set('Cache-Control','no-store').json({ativo:pushAtivo,dispositivos,pronto:pushAtivo&&dispositivos>0,ambiente:'web'});
 });
 
 // Registrar/atualizar a inscrição de push deste dispositivo
@@ -46,9 +46,9 @@ pushRouter.post('/try-hard', async (req,res)=>{
 pushRouter.post('/test', async (req,res)=>{
   const dispositivos=await prisma.pushSub.count({where:{usuarioId:req.userId}});
   if(!pushAtivo||!dispositivos)return res.status(409).json({erro:'Este aparelho ainda não está preparado para notificações com o aplicativo fechado.'});
-  const usuarioId=req.userId,tag=`teste-push-${Date.now()}`;
-  const timer=setTimeout(()=>enviarPush(usuarioId,{title:'✅ Teste REDZONE',body:'Funcionou com o aplicativo fechado. Este foi apenas um teste solicitado por você.',tag,url:'/rotina/#tab=rotina',requireInteraction:false}).catch(()=>{}),8000);
-  timer.unref?.();res.status(202).json({ok:true,emSegundos:8});
+  const entrega=await enviarPush(req.userId,{title:'✅ Teste REDZONE',body:'Notificações do REDZONE estão chegando neste dispositivo.',tag:`teste-push-${Date.now()}`,url:'/rotina/#tab=rotina',requireInteraction:false});
+  if(!entrega.enviados)return res.status(502).json({erro:'O servidor tentou enviar, mas nenhum dispositivo aceitou a notificação. Reative as notificações neste aparelho.',entrega});
+  res.status(200).json({ok:true,entrega});
 });
 
 export default pushRouter;

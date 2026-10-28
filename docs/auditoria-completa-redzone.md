@@ -62,10 +62,21 @@ Regressão: `test-async-router.js` verifica a rejeição usando um servidor Expr
 
 ## Sessões de estudo sem restrição prévia — 28/10/2026
 
-- A sessão agora inicia pelo cronômetro sem exigir escolha de matéria, pasta ou assunto; o plano semanal segue disponível como referência.
-- Ao finalizar, a pessoa pode marcar nenhuma, uma ou várias matérias e assuntos de matérias diferentes, inclusive assuntos já concluídos para registrar revisão. Só assuntos ainda não concluídos geram XP de conclusão novamente. O tempo ativo é distribuído entre os assuntos marcados sem perder milissegundos pelo arredondamento.
-- O registro guarda todas as matérias e referências de assunto, e os indicadores do dia, minutos por matéria, previsão, extrato de XP e resumo diário reconhecem o novo formato e continuam lendo sessões antigas.
-- O teste de matérias cobre sessão livre, seleção de assuntos em duas matérias, preservação de compatibilidade e divisão exata do tempo.
+- Cada matéria no plano tem seu próprio play. Ele abre o cronômetro diretamente, sem pedir pasta ou assunto.
+- Ao finalizar, a pessoa pode marcar vários assuntos dentro daquela matéria, inclusive assuntos concluídos para registrar revisão. Só assuntos ainda não concluídos geram XP de conclusão novamente. O tempo ativo é distribuído entre os assuntos marcados sem perder milissegundos pelo arredondamento.
+- O registro associa a sessão à matéria selecionada, e os indicadores, minutos por matéria, previsão, extrato de XP e resumo diário reconhecem o formato e continuam lendo sessões antigas.
+- O teste de matérias cobre seleção de vários assuntos da mesma matéria, revisão, preservação de compatibilidade e divisão exata do tempo.
+
+## Notificações e responsividade — 28/10/2026
+
+- A rotina aplica a marcação na tela imediatamente, impede envios duplicados da mesma atividade enquanto a gravação está pendente e mantém o estado acessível sincronizado.
+- O teste de Web Push envia imediatamente e mostra quantos dispositivos aceitaram o envio e os códigos HTTP de falhas; removido o atraso artificial de oito segundos.
+- Mensagens diretas enviam push a todos os dispositivos Web inscritos, mesmo quando a conversa está aberta em outro aparelho. A notificação de mensagem apresenta ações para abrir a conversa ou abrir o campo de resposta.
+- Os testes validam o XP da rotina (+10 ao marcar e −10 ao desmarcar), estudo (+2 por minuto completo e +40 por assunto novo, sem repetir XP ao revisar), e os estados otimistas da rotina.
+- Os 12 scripts determinísticos de `server/scripts/test-*.js`, `node --check` nos módulos alterados e `git diff --check` passaram nesta revisão.
+- O patch web/API não habilita push social no APK fechado: o projeto ainda não possui integração FCM ponta a ponta. O Android segue podendo mostrar notificações locais enquanto executa; para entrega remota após o processo ser encerrado é necessário adicionar a integração nativa e cadastrar as credenciais de um projeto Firebase no servidor. Não há credenciais nem SDK FCM configurados neste ambiente.
+- O APK 1.8 adiciona notificações nativas de mensagens recebidas enquanto o processo está em execução; a ação “Responder” abre a conversa e foca o campo de texto. O release foi compilado e assinado com a chave OTA existente. Não havia dispositivo ADB conectado para executar testes instrumentados nesta publicação.
+- Frontend/API `redzone-v192` e APK `versionCode 18` publicados na VM principal. A saúde HTTP 200 e a correspondência SHA-256 do APK são verificadas após o deploy; um envio autenticado para uma conta real ainda depende de uma conta de teste e de registrar cada navegador na Central de notificações.
 
 ### Alta — push remoto dentro do APK
 

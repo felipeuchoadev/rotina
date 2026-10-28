@@ -44,24 +44,24 @@ assert.equal(api.caminhoConteudo(S.materias[1],S.materias[1].conteudos[1]), '3 F
 assert.deepEqual(api.conteudosOrdenados(S.materias[1],'funcoes').map(x=>x.nivel), [0,1,1], 'A ordem e a profundidade da árvore devem ser preservadas');
 assert.equal(S.estudoLogs[0].materiaId, 'hist-1', 'Sessão deve continuar vinculada à matéria consolidada');
 assert.deepEqual(S.estudoLogs[0].conteudos, ['cont-1','cont-3'], 'Conteúdos da sessão devem continuar vinculados');
-const selecao=api.montarSelecaoEstudo(['hist-1'],[
+const selecao=api.montarSelecaoEstudo('hist-1',[
   {materiaId:'hist-1',conteudoId:'cont-1'},
   {materiaId:'hist-1',conteudoId:'cont-3'},
   {materiaId:'mat-1',conteudoId:'mat-c3'},
 ]);
-assert.deepEqual(selecao.materiaIds,['hist-1','mat-1'],'uma sessão pode registrar várias matérias');
-assert.deepEqual(selecao.conteudos,['cont-3','mat-c3'],'assuntos pendentes de matérias distintas são aceitos sem gerar XP repetido para revisão');
-assert.deepEqual(selecao.conteudoNomes,['Conteúdos gerais → A História do Brasil até\n1500','Conteúdos gerais → Brasil Colônia','Funções – ESA → 3 Funções → 3.2 Domínio e imagem']);
+assert.deepEqual(selecao.materiaIds,['hist-1'],'a sessão permanece restrita à matéria cujo play foi usado');
+assert.deepEqual(selecao.conteudos,['cont-3'],'vários assuntos da matéria selecionada podem ser concluídos sem gerar XP repetido para revisão');
+assert.deepEqual(selecao.conteudoNomes,['Conteúdos gerais → A História do Brasil até\n1500','Conteúdos gerais → Brasil Colônia']);
 assert.equal(selecao.topicos[0].jaConcluido,true,'a sessão pode registrar revisão de assunto já concluído');
-assert.deepEqual(api.montarSelecaoEstudo([],[]).materiaIds,[],'sessão sem seleção também é válida');
+assert.deepEqual(api.montarSelecaoEstudo(null,[]).materiaIds,[],'matéria removida durante a sessão não gera seleção cruzada');
 assert.deepEqual(api.dividirTempoEstudo(101,3),[34,34,33],'todo o tempo ativo da sessão é distribuído sem arredondamento perdido');
 assert.deepEqual(api.dividirTempoEstudo(100,0),[],'sessão sem assunto mantém seu tempo apenas no registro geral');
 assert.deepEqual(salvos.sort(), ['estudo:logs','estudo:materias','estudo:semana']);
 assert.match(html, /Conteúdos principais \/ pastas/);
-assert.match(html, /startSession\('estudo',d,null,null\)/, 'o cronômetro começa sem matéria ou conteúdo pré-selecionado');
-assert.match(html, /data-estudo-materia/);
+assert.match(html, /startSession\('estudo',d,b\.dataset\.startmat,null\)/, 'o play da matéria abre o cronômetro diretamente sem escolher pasta ou assunto');
+assert.doesNotMatch(html, /data-estudo-materia/);
 assert.match(html, /data-estudo-topico/);
-assert.match(html, /você registra uma ou várias matérias e assuntos/i);
+assert.match(html, /Selecione um ou vários assuntos que estudou ou revisou nesta sessão/i);
 assert.doesNotMatch(html, /function escolherGrupoEstudo/);
 assert.match(html, /data-toggle-group/);
 assert.match(html, /data-add-sub/);
@@ -70,8 +70,7 @@ assert.doesNotMatch(html, /mini-caret/, 'A seta antiga não pode continuar à es
 assert.match(html, /materia-editor-add-sub/);
 assert.match(html, /＋ Adicionar subassunto/);
 assert.match(html, /item\.dataset\.parentId/);
-assert.match(html, /Opcional: marque uma ou várias matérias/);
-assert.match(html, /const assuntos=folhasConteudo\(m\)/, 'a seleção pós-sessão oferece assuntos de todas as matérias, inclusive revisão');
+assert.match(html, /const assuntos=folhasConteudo\(m\)/, 'a seleção pós-sessão oferece todos os assuntos da matéria escolhida, inclusive revisão');
 assert.doesNotMatch(html, /nomesGrupo\.has\(chaveG\).*Esse conteúdo principal está repetido/, 'Pastas internas homônimas não podem bloquear nem apagar uma edição longa');
 assert.doesNotMatch(html, /gruposPorNome\.get\(chaveG\)/, 'Pastas internas homônimas não podem ser unidas automaticamente');
 assert.match(html, /Nomes iguais são válidos/, 'Cada pasta repetida deve manter identidade e posição próprias');

@@ -3,7 +3,7 @@
    Sempre que você subir código novo no host, muda a versão do CACHE abaixo
    (ou a lógica de fetch pega o novo do servidor). O app se atualiza sozinho
    na próxima abertura. */
-const CACHE = 'redzone-v190';
+const CACHE = 'redzone-v192';
 
 // ---- Web Push: recebe notificação mesmo com o app fechado ----
 self.addEventListener('push', (e) => {
@@ -15,14 +15,20 @@ self.addEventListener('push', (e) => {
     badge: 'icon-192.png?v=124',
     tag: d.tag || 'disciplina',
     data: { url: d.url || '/rotina/' },
+    actions: d.tipo === 'dm' && d.username ? [
+      { action: 'reply', title: 'Responder' },
+      { action: 'open', title: 'Abrir conversa' }
+    ] : [],
     vibrate: [80, 40, 80],
     renotify: true,
     requireInteraction: !!d.requireInteraction,
   }));
 });
 self.addEventListener('notificationclick', (e) => {
+  const data = e.notification.data || {};
+  let url = data.url || '/rotina/';
+  if (e.action === 'reply' && data.username) url = '/rotina/#dm=' + encodeURIComponent(data.username) + '&reply=1';
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/rotina/';
   const target = new URL(url, self.location.origin).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
     for (const c of list) {

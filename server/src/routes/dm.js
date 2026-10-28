@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../lib/db.js';
 import { exigirAuth } from '../lib/auth.js';
-import { emitToUser, isUserOnline, isViewingChat } from '../realtime.js';
+import { emitToUser, isUserOnline } from '../realtime.js';
 import { enviarPush } from '../lib/push.js';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
@@ -85,7 +85,9 @@ dmRouter.post('/encaminhar', async (req, res) => {
   const criadas = [];
   for (const original of originais) criadas.push(await prisma.mensagem.create({ data:{ deId:req.userId, paraId:outro.id, texto:original.texto, midiaUrl:original.midiaUrl, midiaTipo:original.midiaTipo, entregue } }));
   for (const m of criadas) emitToUser(outro.id,'dm:nova',{id:m.id,texto:m.texto,midiaUrl:m.midiaUrl,midiaTipo:m.midiaTipo,reacoes:{},entregue,lida:false,criadoEm:m.criadoEm,de:me});
-  if (!isViewingChat(outro.id, req.userId)) enviarPush(outro.id,{title:'Mensagem de '+me.nomeGuerra,body:criadas.length>1?`${criadas.length} mensagens encaminhadas`:(criadas[0].texto||'Mídia encaminhada'),tag:'dm-'+me.username,url:'/rotina/#dm='+encodeURIComponent(me.username)});
+  // Entrega push em todos os dispositivos inscritos; um chat aberto em outro
+  // aparelho não deve silenciar as notificações deste dispositivo.
+  enviarPush(outro.id,{title:'Mensagem de '+me.nomeGuerra,body:criadas.length>1?`${criadas.length} mensagens encaminhadas`:(criadas[0].texto||'Mídia encaminhada'),tag:'dm-'+me.username,tipo:'dm',username:me.username,url:'/rotina/#dm='+encodeURIComponent(me.username)});
   res.status(201).json({ok:true,quantidade:criadas.length});
 });
 
@@ -112,7 +114,7 @@ dmRouter.post('/:username', async (req, res) => {
   const payload = { id: m.id, texto: m.texto, midiaUrl: m.midiaUrl, midiaTipo: m.midiaTipo, ...respostaPayload, respostaMeu:m.respostaMeu == null ? null : !m.respostaMeu, entregue, lida:false, criadoEm: m.criadoEm, de: me };
   emitToUser(outro.id, 'dm:nova', payload);
   const descricaoMidia = midiaTipo==='video'?'Enviou um vídeo':midiaTipo==='audio'?'Enviou um áudio':'Enviou uma foto';
-  if (!isViewingChat(outro.id, req.userId)) enviarPush(outro.id, { title: 'Mensagem de ' + me.nomeGuerra, body: texto || descricaoMidia, tag: 'dm-'+me.username, url: '/rotina/#dm=' + encodeURIComponent(me.username) });
+  enviarPush(outro.id, { title: 'Mensagem de ' + me.nomeGuerra, body: texto || descricaoMidia, tag: 'dm-'+me.username, tipo:'dm', username:me.username, url: '/rotina/#dm=' + encodeURIComponent(me.username) });
   res.status(201).json({ id: m.id, texto: m.texto, midiaUrl:m.midiaUrl, midiaTipo:m.midiaTipo, ...respostaPayload, reacoes:{}, entregue, lida:false, criadoEm: m.criadoEm, meu: true });
 });
 
