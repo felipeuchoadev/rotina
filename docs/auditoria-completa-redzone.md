@@ -44,6 +44,22 @@ As verificações locais passaram, exceto por limitações de integração descr
 
 ## Pendências e limites encontrados
 
+## Reincidência de HTTP 503 — 28/10/2026
+
+O print de produção mostrou `HTTP 503` na tela da rotina. A causa confirmada no journal do serviço foi um filtro Prisma inválido: `updateMany` recebia o seletor composto `usuarioId_chave`, que só serve para operações por chave única. O Prisma rejeitava a gravação de cada check-in; como handlers assíncronos do Express 4 não encaminhavam rejeições, o processo Node encerrava e o systemd o reiniciava repetidamente. Isso explica marcações que falhavam durante as janelas de reinício.
+
+Correções aplicadas no patch web/API `redzone-v188`:
+
+- `updateMany` agora usa `usuarioId`, `chave` e a versão lida como controle de concorrência.
+- Todos os handlers assíncronos dos routers encaminham rejeições ao middleware Express. O erro gera resposta controlada e não encerra o processo; o log não grava corpo, token nem mensagem Prisma com dados de usuário.
+- Falha secundária na atualização de XP não desfaz nem reporta como falho um check-in que já foi salvo.
+- A conclusão do treino aguarda persistência do log, semana e recordação; o botão de conclusão evita envio duplicado e volta a habilitar se o upload falhar.
+- “Postar no feed” abre o compositor mesmo sem mídia; a falha de publicação preserva a legenda/mídia no formulário e permite nova tentativa.
+- Service worker atualizado para `redzone-v188` para carregar o frontend novo.
+- Atualizações compatíveis de dependências corrigem os avisos transitivos de `body-parser`/`qs`; Zod foi atualizado para a versão corrigida após conferir as APIs usadas nos schemas e executar toda a suíte.
+
+Regressão: `test-async-router.js` verifica a rejeição usando um servidor Express real e valida que o filtro de concorrência permanece com colunas válidas. Os 11 scripts determinísticos do servidor passaram; `npm audit --omit=dev` encontrou zero vulnerabilidades. A produção respondeu HTTP 200 na saúde e no site depois do deploy, a rota protegida retornou 401 sem sessão e o serviço permaneceu ativo. Não foi feito check-in ou post com uma conta real; portanto a validação de persistência ponta a ponta autenticada segue limitada pela ausência de sessão de usuário.
+
 ### Alta — push remoto dentro do APK
 
 O APK não inclui SDK Firebase Messaging, serviço `FirebaseMessagingService`, fluxo de token FCM nem envio FCM no servidor. O servidor atualmente entrega Web Push a inscrições de navegadores, enquanto o APK dispara notificações locais quando a WebView está ativa e mantém alarmes/lembretes por AlarmManager. A tela agora evita apresentar o teste de Web Push como teste de entrega do APK. Para notificações sociais com o APK fechado é necessária integração FCM ponta a ponta, configuração de projeto Firebase e validação em aparelhos físicos, inclusive com restrições de bateria dos fabricantes.

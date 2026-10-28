@@ -33,7 +33,9 @@ async function concluirAtividadeRotina(usuarioId, data, atividadeId, feito, clie
     const versao=BigInt(Number(atual?.versao||0)+1);
     try{
       if(atual){
-        const gravacao=await prisma.userState.updateMany({where:{...identidade,versao:atual.versao},data:{valor,versao}});
+        // `usuarioId_chave` is accepted by unique lookups/upserts, not by
+        // updateMany. Use the actual columns plus the version as a CAS filter.
+        const gravacao=await prisma.userState.updateMany({where:{usuarioId,chave,versao:atual.versao},data:{valor,versao}});
         if(!gravacao.count)continue;
       }else{
         await prisma.userState.create({data:{usuarioId,chave,valor,versao}});
@@ -41,7 +43,9 @@ async function concluirAtividadeRotina(usuarioId, data, atividadeId, feito, clie
     }catch(e){if(e?.code==='P2002'||e?.code==='P2034')continue;throw e;}
     if(!atual||JSON.stringify(atual.valor)!==JSON.stringify(valor))
       await prisma.stateHistory.create({data:{usuarioId,chave,valor}}).catch(()=>{});
-    const xp=await recalcularXp(usuarioId,chave,atual?.valor,valor);
+    let xp=null;
+    try { xp=await recalcularXp(usuarioId,chave,atual?.valor,valor); }
+    catch (error) { console.error('Falha ao atualizar XP após check-in de rotina:', error?.code || error?.message || 'erro interno'); }
     emitToUser(usuarioId,'state:changed',{chave,valor,versao:Number(versao),src:clientId||null});
     return {ok:true,valor,versao:Number(versao),xp};
   }

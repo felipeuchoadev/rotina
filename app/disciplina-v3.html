@@ -890,7 +890,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v187';
+const APP_BUILD = 'redzone-v188';
 const APP_VERSION_LABEL = 'v1.7';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -2700,19 +2700,22 @@ function posTreino(sess){
   const nomeEx=planoTreinoAtual(sess.dia).find(x=>x.id===sess.refId)?.nome||'Treino';
   const provaUpload=renderProvaPicker($('#provaArea'), (dataUrl,kind)=>{ prova={dataUrl,kind}; });
   $('#finTreino').onclick=async()=>{
-    try{ await provaUpload.wait(); }catch(e){ return toast(e?.message||'O vídeo não terminou de enviar.'); }
+    const botao=$('#finTreino');
+    if(botao?.disabled)return;
+    if(botao){botao.disabled=true;botao.textContent='Salvando treino…';}
+    try{ await provaUpload.wait(); }catch(e){ if(botao){botao.disabled=false;botao.textContent='✅ Marcar treino como concluído';} return toast(e?.message||'O vídeo não terminou de enviar.'); }
     if(!podeExecutarDia(sess.dia)) return closeSheet();
     const legenda=$('#finLeg')?.value.trim()||'';
-    S.treinoLogs.push({ exId:sess.refId, nome:nomeEx, dia:sess.dia, dateISO:todayISO(), updatedAt:Date.now(), ativoMs:sess.ativoMs, pausaMs:sess.pausedMs, prova:prova?.dataUrl, provaTipo:prova?.kind, legenda });
-    save('treino:logs'); reportXP();
+    S.treinoLogs.push({ id:uid(), exId:sess.refId, nome:nomeEx, dia:sess.dia, dateISO:todayISO(), updatedAt:Date.now(), ativoMs:sess.ativoMs, pausaMs:sess.pausedMs, prova:prova?.dataUrl, provaTipo:prova?.kind, legenda });
+    await save('treino:logs'); reportXP();
     // marca o DIA REAL de hoje na semana que contém hoje (não o chip selecionado) — evita contar dias que não treinou
     const wi=weekContainingToday(); const diaReal=hojeDia();
-    if(wi>=0 && S.treinoWeeks[wi]){ S.treinoWeeks[wi].exec[diaReal]={done:true, at:Date.now(), prova:prova?.dataUrl, provaTipo:prova?.kind, legenda}; save('treino:weeks'); }
+    if(wi>=0 && S.treinoWeeks[wi]){ S.treinoWeeks[wi].exec[diaReal]={done:true, at:Date.now(), prova:prova?.dataUrl, provaTipo:prova?.kind, legenda}; await save('treino:weeks'); }
     let rec=null;
-    if(prova){ addRecordacao({tipo:'treino', url:prova.dataUrl, midiaTipo:prova.kind==='video'?'video':'image', texto: legenda || `Treino: ${nomeEx}`}); rec=S.recordacoes[0]; }
+    if(prova){ await addRecordacao({tipo:'treino', url:prova.dataUrl, midiaTipo:prova.kind==='video'?'video':'image', texto: legenda || `Treino: ${nomeEx}`}); rec=S.recordacoes[0]; }
     const postar=$('#finPostar')?.checked;
     closeSheet(); toast('Treino registrado. XP creditado, recruta.'); renderTreinos();
-    if(postar && rec) setTimeout(()=>compartilharNoFeedSheet(rec), 300);
+    if(postar) setTimeout(()=>compartilharNoFeedSheet(rec||{tipo:'treino',url:null,midiaTipo:null,texto:`Treino concluído: ${nomeEx}${legenda?` — ${legenda}`:''}`}), 300);
   };
 }
 
@@ -3980,14 +3983,15 @@ function verRecordacao(id){
 }
 function compartilharNoFeedSheet(r){
   openSheet(`<h3>Postar no feed</h3>
-    <div style="border-radius:12px;overflow:hidden;background:#000;max-height:230px">${r.midiaTipo==='video'?`<video src="${r.url}" controls style="width:100%;max-height:230px"></video>`:`<img src="${r.url}" style="width:100%;max-height:230px;object-fit:contain">`}</div>
-    <div class="field" style="margin-top:10px"><label>Legenda (opcional)</label><textarea id="cpTxt" class="auto" placeholder="Escreve algo — ou deixa em branco e só envia."></textarea></div>
+    ${r.url?`<div style="border-radius:12px;overflow:hidden;background:#000;max-height:230px">${r.midiaTipo==='video'?`<video src="${esc(r.url)}" controls playsinline style="width:100%;max-height:230px"></video>`:`<img src="${esc(r.url)}" style="width:100%;max-height:230px;object-fit:contain">`}</div>`:''}
+    <div class="field" style="margin-top:10px"><label>Legenda${r.url?' (opcional)':''}</label><textarea id="cpTxt" class="auto" placeholder="Escreve algo para compartilhar.">${esc(r.texto||'')}</textarea></div>
     <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="cpPriv" style="width:22px;height:22px"><div class="txt"><div class="t">Publicação privada 🔒</div><div class="s">Só quem te segue vê. Dá pra mudar depois.</div></div></label>
     <button class="btn" id="cpEnviar">Publicar</button>`);
   const ta=$('#cpTxt'); autoGrow(ta); ta.oninput=()=>autoGrow(ta);
   $('#cpEnviar').onclick=async()=>{
-    try{ await api('/batalha/feed',{method:'POST',body:{texto:$('#cpTxt').value.trim(), midiaUrl:r.url, midiaTipo:(r.midiaTipo==='video'?'video':'foto'), tipo:'manual', privado:$('#cpPriv').checked}}); closeSheet(); toast(`Publicado, ${patenteAtualNome()}! 📣`); if(activeTab==='batalha') renderBatalha(); }
-    catch(e){ toast('Falha ao publicar.'); }
+    const botao=$('#cpEnviar');if(!botao||botao.disabled)return;botao.disabled=true;botao.textContent='Publicando…';
+    try{ await api('/batalha/feed',{method:'POST',body:{texto:$('#cpTxt').value.trim(), midiaUrl:r.url||null, midiaTipo:r.url?(r.midiaTipo==='video'?'video':'foto'):null, tipo:r.tipo==='treino'?'treino':'manual', privado:$('#cpPriv').checked}}); closeSheet(); toast(`Publicado, ${patenteAtualNome()}! 📣`); if(activeTab==='batalha') renderBatalha(); }
+    catch(e){ botao.disabled=false;botao.textContent='Publicar';toast(e?.data?.erro||e?.message||'Falha ao publicar. A mídia continua anexada; tente novamente.'); }
   };
 }
 

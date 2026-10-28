@@ -18,6 +18,7 @@ import { adminRouter } from './routes/admin.js';
 import { avisosRouter } from './routes/avisos.js';
 import { initRealtime, watchDeploys } from './realtime.js';
 import { iniciarAgenda } from './lib/agenda.js';
+import { protegerRotasAssincronas } from './lib/async-router.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -25,6 +26,10 @@ const PORT = process.env.PORT || 8090;
 const CORS_ORIGINS = (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 const APP_DIR = process.env.APP_DIR || path.resolve(__dirname, '../../app');
+
+for (const router of [authRouter, perfilRouter, stateRouter, batalhaRouter, dmRouter, pushRouter, uploadRouter, adminRouter, avisosRouter]) {
+  protegerRotasAssincronas(router);
+}
 
 app.set('trust proxy', 1); // atrás do Caddy/Nginx
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
@@ -54,8 +59,12 @@ app.use('/api/avisos', avisosRouter);
 // 404 e handler de erro
 app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));
 app.use((err, req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ erro: 'Erro interno.' });
+  if (res.headersSent) return _next(err);
+  // Do not log request bodies, tokens, or full Prisma arguments (which may
+  // contain a user's complete routine/state blob).
+  console.error('Erro na API', { method: req.method, path: req.path, code: err?.code || null });
+  const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+  res.status(status).json({ erro: status === 500 ? 'Erro interno. Tente novamente.' : (err.message || 'Requisição inválida.') });
 });
 
 const server = http.createServer(app);
