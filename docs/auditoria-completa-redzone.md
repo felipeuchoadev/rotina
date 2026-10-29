@@ -78,6 +78,16 @@ Regressão: `test-async-router.js` verifica a rejeição usando um servidor Expr
 - O APK 1.8 adiciona notificações nativas de mensagens recebidas enquanto o processo está em execução; a ação “Responder” abre a conversa e foca o campo de texto. O release foi compilado e assinado com a chave OTA existente. Não havia dispositivo ADB conectado para executar testes instrumentados nesta publicação.
 - Frontend/API `redzone-v192` e APK `versionCode 18` publicados na VM principal. A saúde HTTP 200 e a correspondência SHA-256 do APK são verificadas após o deploy; um envio autenticado para uma conta real ainda depende de uma conta de teste e de registrar cada navegador na Central de notificações.
 
+## Reincidência das marcações da rotina — 28/10/2026
+
+A revisão do fluxo encontrou uma corrida reproduzível no frontend: respostas de check-ins substituíam o blob inteiro da rotina enquanto outros toques ainda estavam em andamento; o watchdog de sincronização podia também reaplicar o servidor sobre uma gravação local pendente. Além disso, o mesmo item ignorava novos toques até a primeira resposta, e falhas transitórias de rede descartavam a intenção local.
+
+- Cada toque atualiza a tela e salva o estado local antes da rede. Toques repetidos no mesmo item alternam e são gravados em ordem; a resposta de uma atividade preserva as demais conclusões ainda pendentes.
+- Check-ins pendentes ficam numa fila local por conta e atividade, são restaurados ao abrir o app e enviados ao reconectar. Respostas antigas não removem da fila uma intenção mais recente.
+- O watchdog e os eventos de outros dispositivos deixam de substituir o estado enquanto houver check-ins pendentes. O polling da fila só redesenha a rotina quando realmente conclui uma sincronização.
+- `test-routine-completion.js` agora cobre dois toques rápidos, preservação de outra marcação durante resposta concorrente, restauração e proteção da sincronização. Os 12 scripts da suíte passaram.
+- Frontend e service worker foram atualizados para `redzone-v193`; a API e o APK não precisaram de alteração nesta correção.
+
 ### Alta — push remoto dentro do APK
 
 O APK não inclui SDK Firebase Messaging, serviço `FirebaseMessagingService`, fluxo de token FCM nem envio FCM no servidor. O servidor atualmente entrega Web Push a inscrições de navegadores, enquanto o APK dispara notificações locais quando a WebView está ativa e mantém alarmes/lembretes por AlarmManager. A tela agora evita apresentar o teste de Web Push como teste de entrega do APK. Para notificações sociais com o APK fechado é necessária integração FCM ponta a ponta, configuração de projeto Firebase e validação em aparelhos físicos, inclusive com restrições de bateria dos fabricantes.

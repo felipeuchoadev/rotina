@@ -885,12 +885,12 @@ async function flushQueue(){
     return rest.length===0;
   }finally{_flushando=false;}
 }
-window.addEventListener('online', ()=>{ flushQueue(); });
-setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(); },5000);
+window.addEventListener('online', ()=>{ flushQueue(); _proximaTentativaRotina=0; flushRotinaCheckQueue(); });
+setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(); if(authToken&&navigator.onLine)flushRotinaCheckQueue(); },5000);
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v192';
+const APP_BUILD = 'redzone-v193';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -944,6 +944,7 @@ function applyRemoteState(chave, valor, versao=0){
   // durante a digitação faria a tela parecer correta, mas salvaria a cópia remota
   // antiga. A própria gravação confirmada resolve a versão ao terminar.
   if(chave==='estudo:materias'&&$('#matGrupos')&&$('#overlay')?.classList.contains('show'))return;
+  if(chave==='rotina:dias'&&rotinaCheckQueue().length)return;
   // Uma edição confirmada neste aparelho e ainda na fila é a cópia mais nova
   // conhecida aqui. Não deixe um evento remoto apagar esse trabalho antes do retry.
   if(offQueue().some(item=>item.chave===chave)||_storeWriteChains[chave]) return;
@@ -1695,6 +1696,7 @@ window.redzoneNativePermissionsResult=async(grants)=>{try{localStorage.setItem(c
 async function enterApp(){
   await sincronizarRelogioBrasilia();
   await loadUserData();
+  reaplicarFilaRotinaLocal();
   $('#auth').classList.add('hidden');
   $('#app').classList.remove('hidden');
   $('#app').classList.toggle('admin-mode',!!S.profile.isAdmin&&!emModoSuporte());
@@ -1703,7 +1705,7 @@ async function enterApp(){
   activeTab=abaSalva; renderNav(); go(abaSalva,true,true);
   renderSupportBanner();
   try{ history.replaceState({rzTab:abaSalva},'',location.href); }catch(e){}
-  startClock(); startTryHard(); startAlarmes(); connectSocket(); reportXP(); flushQueue();
+  startClock(); startTryHard(); startAlarmes(); connectSocket(); reportXP(); flushQueue(); flushRotinaCheckQueue();
   startSyncWatchdog();
   if(S.config.notif&&!S.profile.isAdmin&&!emModoSuporte()) subscribePush();
   if(S.profile.isAdmin&&!emModoSuporte()) desvincularPushDesteAcesso();
@@ -1721,7 +1723,7 @@ async function reconciliarEstadoServidor(){
     const versoesAntes={..._stateVersoes};
     const remoto=await api('/state');
     const cacheSeguro={...(remoto||{})};
-    Object.entries(remoto||{}).forEach(([chave,valor])=>{const prop=cameMap(chave);if(!prop||valor==null)return;if(_storeWriteChains[chave]||offQueue().some(item=>item.chave===chave)||Number(_stateVersoes[chave]||0)!==Number(versoesAntes[chave]||0)){cacheSeguro[chave]=S[prop];return;}if(chave==='rotina:dias')valor=mergeRotinaDiasLocal(S.rotinaDias,valor);S[prop]=valor;try{localStorage.setItem(userStorageKey('local:'+chave),JSON.stringify(valor))}catch{}});
+    Object.entries(remoto||{}).forEach(([chave,valor])=>{const prop=cameMap(chave);if(!prop||valor==null)return;if(_storeWriteChains[chave]||offQueue().some(item=>item.chave===chave)||(chave==='rotina:dias'&&rotinaCheckQueue().length)||Number(_stateVersoes[chave]||0)!==Number(versoesAntes[chave]||0)){cacheSeguro[chave]=S[prop];return;}if(chave==='rotina:dias')valor=mergeRotinaDiasLocal(S.rotinaDias,valor);S[prop]=valor;try{localStorage.setItem(userStorageKey('local:'+chave),JSON.stringify(valor))}catch{}});
     try{localStorage.setItem(userStorageKey('cache:st'),JSON.stringify(cacheSeguro))}catch{}
     if(activeTab&&_syncPodeRender())go(activeTab);
   }catch(e){}finally{_reconcileBusy=false;}
@@ -3580,13 +3582,35 @@ function diaStatusRotina(iso){
 function isoLocalDoInstante(valor){const d=new Date(Number(valor));if(!Number.isFinite(d.getTime()))return '';const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),v=t=>p.find(x=>x.type===t)?.value||'';return `${v('year')}-${v('month')}-${v('day')}`;}
 function atividadeConcluidaNaData(a,iso){if(!a?.done)return false;if(a.doneDate)return a.doneDate===iso;const instante=Number(a.doneAt||a.updatedAt||0);return instante>0&&isoLocalDoInstante(instante)===iso;}
 function definirConclusaoAtividade(a,feito,iso=todayISO()){a.done=!!feito;a.updatedAt=Date.now()+(typeof _serverClockOffset==='number'?_serverClockOffset:0);if(feito){a.doneDate=iso;a.doneAt=a.updatedAt}else{delete a.doneDate;delete a.doneAt}}
+const _rotinaCheckPendencias=new Map();
+function iniciarRotinaPendente(chave){_rotinaCheckPendencias.set(chave,(_rotinaCheckPendencias.get(chave)||0)+1)}
+function finalizarRotinaPendente(chave){const n=(_rotinaCheckPendencias.get(chave)||1)-1;if(n>0)_rotinaCheckPendencias.set(chave,n);else _rotinaCheckPendencias.delete(chave)}
+function mesclarConclusoesPendentes(valorServidor,valorLocal){
+  const resultado=structuredClone(valorServidor&&typeof valorServidor==='object'?valorServidor:{});
+  if(!valorLocal||typeof valorLocal!=='object')return resultado;
+  _rotinaCheckPendencias.forEach((_,chave)=>{const corte=chave.indexOf(':');if(corte<0)return;const data=chave.slice(0,corte),id=chave.slice(corte+1),local=(valorLocal[data]||[]).find(x=>String(x.id)===id),lista=resultado[data];if(!local||!Array.isArray(lista))return;const remoto=lista.find(x=>String(x.id)===id);if(!remoto)return;for(const campo of ['done','doneDate','doneAt','updatedAt']){if(Object.hasOwn(local,campo))remoto[campo]=local[campo];else delete remoto[campo];}});
+  return resultado;
+}
 async function salvarConclusaoAtividadeRotina(a,feito,iso=todayISO()){
+  const solicitadaEm=Number(a.updatedAt||Date.now());
+  enfileirarConclusaoRotina({data:iso,id:String(a.id),feito:!!feito,updatedAt:solicitadaEm});
+  persistirRotinaLocal();
   const filaAnterior=_storeWriteChains['rotina:dias']||Promise.resolve();
   const operacao=filaAnterior.catch(()=>{}).then(async()=>{
-    const resposta=await api('/state/rotina/conclusao',{method:'POST',body:{data:iso,id:a.id,feito:!!feito,clientId:CLIENT_ID}});
+    let resposta;
+    try{resposta=await api('/state/rotina/conclusao',{method:'POST',body:{data:iso,id:a.id,feito:!!feito,clientId:CLIENT_ID}})}
+    catch(e){
+      if(navigator.onLine&&e?.status&&e.status<500&&e.status!==429&&e.status!==401)throw e;
+      const atual=(S.rotinaDias?.[iso]||[]).find(x=>String(x.id)===String(a.id));
+      if(!atual)throw e;
+      enfileirarConclusaoRotina({data:iso,id:String(a.id),feito:atividadeConcluidaNaData(atual,iso),updatedAt:Number(atual.updatedAt||Date.now())});
+      persistirRotinaLocal();
+      return {ok:true,pendenteSincronizacao:true};
+    }
     if(!resposta?.ok||!resposta.valor)throw new Error('O servidor não confirmou a marcação.');
-     S.rotinaDias=resposta.valor;_stateVersoes['rotina:dias']=Number(resposta.versao||_stateVersoes['rotina:dias']||0);
-    try{localStorage.setItem(userStorageKey('local:rotina:dias'),JSON.stringify(resposta.valor));const k=userStorageKey('cache:st'),cache=JSON.parse(localStorage.getItem(k)||'{}');cache['rotina:dias']=resposta.valor;localStorage.setItem(k,JSON.stringify(cache));}catch{}
+    S.rotinaDias=mesclarConclusoesPendentes(resposta.valor,S.rotinaDias);_stateVersoes['rotina:dias']=Number(resposta.versao||_stateVersoes['rotina:dias']||0);
+    persistirRotinaLocal();
+    removerConclusaoFila(iso,a.id,solicitadaEm);
     if(Number.isFinite(resposta.xp))S.profile.xp=resposta.xp;
     if(iso===todayISO()){atualizaRotinaHist(false);await save('rotina:hist');}
     return resposta;
@@ -3595,9 +3619,34 @@ async function salvarConclusaoAtividadeRotina(a,feito,iso=todayISO()){
   operacao.finally(()=>{if(_storeWriteChains['rotina:dias']===operacao)delete _storeWriteChains['rotina:dias']}).catch(()=>{});
   try{return await operacao}catch(e){
     console.error('Falha ao salvar conclusão da rotina',e);
+    removerConclusaoFila(iso,a.id,solicitadaEm);
     try{const atual=await Store.get('rotina:dias');if(atual&&typeof atual==='object')S.rotinaDias=atual;if(iso===todayISO())atualizaRotinaHist(false);}catch{}
     throw e;
   }
+}
+function persistirRotinaLocal(){try{const valor=JSON.stringify(S.rotinaDias||{});localStorage.setItem(userStorageKey('local:rotina:dias'),valor);const k=userStorageKey('cache:st'),cache=JSON.parse(localStorage.getItem(k)||'{}');cache['rotina:dias']=S.rotinaDias||{};localStorage.setItem(k,JSON.stringify(cache));}catch{}}
+function rotinaCheckQueue(){try{const fila=JSON.parse(localStorage.getItem(userStorageKey('routine-check-queue'))||'[]');return Array.isArray(fila)?fila:[]}catch{return[]}}
+function salvarRotinaCheckQueue(fila){try{localStorage.setItem(userStorageKey('routine-check-queue'),JSON.stringify(fila))}catch{}}
+function enfileirarConclusaoRotina(item){const fila=rotinaCheckQueue(),i=fila.findIndex(x=>x.data===item.data&&String(x.id)===String(item.id));if(i>=0)fila[i]={...fila[i],...item};else fila.push(item);salvarRotinaCheckQueue(fila)}
+function removerConclusaoFila(data,id,ate=Infinity){salvarRotinaCheckQueue(rotinaCheckQueue().filter(x=>x.data!==data||String(x.id)!==String(id)||Number(x.updatedAt||0)>ate))}
+function reaplicarFilaRotinaLocal(){let mudou=false;for(const item of rotinaCheckQueue()){if(item.data!==todayISO())continue;const a=(S.rotinaDias?.[item.data]||[]).find(x=>String(x.id)===String(item.id));if(!a)continue;a.done=!!item.feito;a.updatedAt=Number(item.updatedAt||Date.now());if(a.done){a.doneDate=item.data;a.doneAt=a.updatedAt}else{delete a.doneDate;delete a.doneAt}mudou=true}if(mudou){persistirRotinaLocal();atualizaRotinaHist(false)}}
+let _flushRotinaChecks=false;
+let _proximaTentativaRotina=0,_intervaloTentativaRotina=5000;
+async function flushRotinaCheckQueue(){
+  if(_flushRotinaChecks||!authToken||!navigator.onLine||!S||Date.now()<_proximaTentativaRotina)return;
+  _flushRotinaChecks=true;let mudou=false;
+  try{
+    while(true){const item=rotinaCheckQueue().find(x=>!_rotinaCheckPendencias.has(`${x.data}:${x.id}`));if(!item)break;
+      const operacao=item;
+      try{
+        const r=await api('/state/rotina/conclusao',{method:'POST',body:{data:operacao.data,id:operacao.id,feito:!!operacao.feito,clientId:CLIENT_ID}});
+        if(!r?.ok||!r.valor)throw new Error('O servidor não confirmou a marcação.');
+        S.rotinaDias=mesclarConclusoesPendentes(r.valor,S.rotinaDias);_stateVersoes['rotina:dias']=Number(r.versao||_stateVersoes['rotina:dias']||0);persistirRotinaLocal();removerConclusaoFila(operacao.data,operacao.id,Number(operacao.updatedAt||Infinity));mudou=true;
+        _intervaloTentativaRotina=5000;_proximaTentativaRotina=0;
+        if(Number.isFinite(r.xp))S.profile.xp=r.xp;
+      }catch(e){if(e?.status&&e.status<500&&e.status!==429&&e.status!==401){removerConclusaoFila(operacao.data,operacao.id);const oficial=await Store.get('rotina:dias');if(oficial&&typeof oficial==='object'){S.rotinaDias=oficial;persistirRotinaLocal()}toast(e.message||'Uma marcação da rotina precisa ser refeita.');mudou=true;continue}_proximaTentativaRotina=Date.now()+_intervaloTentativaRotina;_intervaloTentativaRotina=Math.min(60000,_intervaloTentativaRotina*2);break}
+    }
+  }finally{_flushRotinaChecks=false;if(mudou&&!_rotinaCheckPendencias.size&&$('#rotinaList'))renderRotinaList();}
 }
 function rotinaDoDia(iso=todayISO()){
   return ordenarAtividadesRotina((S.rotinaDias&&S.rotinaDias[iso])||[]);
@@ -3762,7 +3811,6 @@ function ativarCampoHorario(id){
   el.addEventListener('blur',()=>{ const hora=normalizarHorario(el.value); if(hora!==null) el.value=hora; });
 }
 // clicar num dia: editar atividades (modo edição) ou visualizar
-const _rotinaCheckPendencias=new Set();
 function diaRotinaSheet(iso){
   const hoje=todayISO();
   const past=iso<hoje, isToday=iso===hoje;
@@ -3812,13 +3860,14 @@ function diaRotinaSheet(iso){
     const alternar=async()=>{
       if(!podeMarcar)return toast(iso<hoje?'⛔ O passado já fechou. Disciplina se prova hoje.':'⛔ Sem atalhos: essa atividade só vale quando o dia chegar.');
       const a=(S.rotinaDias[iso]||[]).find(x=>String(x.id)===String(b.dataset.actchk)),chave=`${iso}:${b.dataset.actchk}`;
-      if(!a||_rotinaCheckPendencias.has(chave))return;
-      _rotinaCheckPendencias.add(chave);
+      if(!a)return;
+      iniciarRotinaPendente(chave);
       const feito=!atividadeConcluidaNaData(a,iso);definirConclusaoAtividade(a,feito,iso);
-      b.closest('.rowitem')?.classList.toggle('done',feito);b.textContent=feito?'✓':'';b.setAttribute('aria-checked',String(feito));b.setAttribute('aria-disabled','true');b.style.pointerEvents='none';
+      persistirRotinaLocal();b.closest('.rowitem')?.classList.toggle('done',feito);b.textContent=feito?'✓':'';b.setAttribute('aria-checked',String(feito));b.setAttribute('aria-busy','true');
       if(iso===hoje)atualizaRotinaHist(false);
       try{await salvarConclusaoAtividadeRotina(a,feito,iso)}catch(e){toast(e.message||'Não foi possível salvar a marcação.')}
-      finally{_rotinaCheckPendencias.delete(chave);b.removeAttribute('aria-disabled');b.style.pointerEvents='';}
+      finally{finalizarRotinaPendente(chave);if(b.isConnected&&!_rotinaCheckPendencias.has(chave))b.removeAttribute('aria-busy');}
+      if(rotinaCheckQueue().some(x=>x.data===iso&&String(x.id)===String(a.id)))toast('Marcação guardada no aparelho; sincronizará quando a conexão voltar.');
       if(!_rotinaCheckPendencias.size){if(iso===hoje){renderRotinaList();manageSiren();}if($(`#sheet [data-act-date="${iso}"]`))diaRotinaSheet(iso);renderCalendarioRotina();}
     };
     b.onclick=alternar;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();alternar();}};
@@ -3873,13 +3922,14 @@ function renderRotinaList(){
   $$('#rotinaList [data-togh]').forEach(b=>{
     const alternar=async()=>{
       const r=(S.rotinaDias[hoje]||[]).find(x=>String(x.id)===String(b.dataset.togh)),chave=`${hoje}:${b.dataset.togh}`;
-      if(!r||_rotinaCheckPendencias.has(chave))return;
-      _rotinaCheckPendencias.add(chave);
+      if(!r)return;
+      iniciarRotinaPendente(chave);
       const feito=!atividadeConcluidaNaData(r,hoje);definirConclusaoAtividade(r,feito,hoje);
-      b.closest('.rowitem')?.classList.toggle('done',feito);b.textContent=feito?'✓':'';b.setAttribute('aria-checked',String(feito));b.setAttribute('aria-busy','true');b.style.pointerEvents='none';
+      persistirRotinaLocal();b.closest('.rowitem')?.classList.toggle('done',feito);b.textContent=feito?'✓':'';b.setAttribute('aria-checked',String(feito));b.setAttribute('aria-busy','true');
       atualizaRotinaHist(false);
       try{await salvarConclusaoAtividadeRotina(r,feito,hoje)}catch(e){toast(e.message||'Não foi possível salvar a marcação.')}
-      finally{_rotinaCheckPendencias.delete(chave);if(b.isConnected){b.removeAttribute('aria-busy');b.style.pointerEvents='';}}
+      finally{finalizarRotinaPendente(chave);if(b.isConnected&&!_rotinaCheckPendencias.has(chave))b.removeAttribute('aria-busy');}
+      if(rotinaCheckQueue().some(x=>x.data===hoje&&String(x.id)===String(r.id)))toast('Marcação guardada no aparelho; sincronizará quando a conexão voltar.');
       manageSiren();if($('#rotinaCal'))renderCalendarioRotina();
       if(!_rotinaCheckPendencias.size)renderRotinaList();
     };
