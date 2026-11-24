@@ -891,7 +891,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v195';
+const APP_BUILD = 'redzone-v196';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -5207,7 +5207,7 @@ function bindPasswordEyes(root){
 }
 function modalLock(on){document.documentElement.classList.toggle('modal-open',!!on);document.body.classList.toggle('modal-open',!!on)}
 let _sheetDraft=null,_sheetDraftDirty=false,_sheetSaveIntent=false,_sheetDraftObserver=null;
-function sheetDraftKey(){const titulo=$('#sheet h3')?.textContent?.trim()||'',comentario=!!$('#sheet #comTxt,#sheet [data-comment-compose]');return titulo&&!comentario&&!$('#overlay')?.classList.contains('chat-full')?userStorageKey(`rascunho:${activeTab}:${titulo}`):''}
+function sheetDraftKey(){const titulo=$('#sheet h3')?.textContent?.trim()||'',comentario=!!$('#sheet #comTxt,#sheet [data-comment-compose]');if(!titulo||comentario||titulo==='Sessão encerrada'||$('#overlay')?.classList.contains('chat-full'))return '';return userStorageKey(`rascunho:${activeTab}:${titulo}`)}
 function sheetDraftFields(){return $$('#sheet input,#sheet textarea,#sheet select').filter(x=>x.type!=='file'&&x.type!=='password'&&!x.disabled)}
 function snapshotSheetDraft(){return sheetDraftFields().map((x,i)=>({i,id:x.id||'',name:x.name||'',type:x.type||x.tagName,value:(x.type==='checkbox'||x.type==='radio')?x.checked:x.value}))}
 function snapshotMateriaEstrutura(){const box=$('#matGrupos');if(!box)return null;return {nome:$('#matNome')?.value||'',grupos:$$('.materia-grupo-editor',box).map(g=>({gid:g.dataset.gid||'',nome:$('.materia-grupo-top input',g)?.value||'',itens:Array.from($('.materia-editor-list',g)?.children||[]).map(i=>({cid:i.dataset.cid||'',parentId:i.dataset.parentId||'',nivel:Number(i.dataset.nivel||0),nome:$('textarea',i)?.value||''}))}))}}
