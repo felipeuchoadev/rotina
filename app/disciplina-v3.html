@@ -3114,7 +3114,7 @@ function editMateriaSheet(mid){
 }
 function arvoreAssuntosSessao(m){
   const todos=conteudosMateria(m), filhos=id=>todos.filter(c=>String(c.parentId||'')===String(id||''));
-  const folha=c=>{const kids=filhos(c.id),filhoHtml=kids.length?`<div class="sess-topic-branch">${kids.map(folha).join('')}</div>`:'';if(kids.length)return `<div class="sess-topic-parent">${esc(c.nome)}</div>${filhoHtml}`;return `<label class="sess-topic-leaf">${c.done?'<span aria-label="Concluído" style="display:inline-grid;place-items:center;width:19px;height:19px;flex:0 0 19px;margin-top:2px;border-radius:5px;background:var(--ok);color:#10151a;font-size:13px;font-weight:950">✓</span>':'<input type="checkbox" data-estudo-topico data-mid="'+esc(m.id)+'" data-cid="'+esc(c.id)+'">'}<span class="txt"><span class="name">${esc(c.nome)}</span>${c.done?'<span class="state">já concluído · revisão</span>':''}</span></label>`};
+  const folha=c=>{const kids=filhos(c.id),filhoHtml=kids.length?`<div class="sess-topic-branch">${kids.map(folha).join('')}</div>`:'';if(kids.length)return `<div class="sess-topic-parent">${esc(c.nome)}</div>${filhoHtml}`;const checked=c.done?' checked data-concluido="1"':'';return `<label class="sess-topic-leaf"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}"${checked}><span class="txt"><span class="name">${esc(c.nome)}</span>${c.done?'<span class="state">✓ já concluído · revisão</span>':''}</span></label>`};
   const grupos=gruposMateria(m);if(!grupos.length)return '<p class="small muted">Esta matéria ainda não tem assuntos cadastrados. A sessão será registrada mesmo assim.</p>';
   return `<div class="sess-topic-tree">${grupos.map(g=>{const roots=todos.filter(c=>String(c.grupoId)===String(g.id)&&!c.parentId),count=todos.filter(c=>String(c.grupoId)===String(g.id)).length;return `<details class="sess-topic-group" open><summary>${esc(g.nome)}<small>${count} ${count===1?'item':'itens'}</small></summary><div class="sess-topic-branch">${roots.length?roots.map(folha).join(''):'<span class="small muted">Conteúdo vazio.</span>'}</div></details>`}).join('')}</div>`;
 }
@@ -3137,7 +3137,7 @@ function posEstudo(sess){
     <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="estPostar" style="width:22px;height:22px"><div class="txt"><div class="t">Postar no feed</div><div class="s">Depois de finalizar, escolhe legenda e público/privado.</div></div></label>
     <button class="btn ok" id="finEstudo">✅ Finalizar e registrar</button>
   `);
-  setTimeout(()=>{const pendente=$('#sheet [data-estudo-topico]:not(:checked)');if(!pendente)return;pendente.closest('details')?.setAttribute('open','');pendente.scrollIntoView({block:'center',behavior:'instant'});},100);
+  setTimeout(()=>{const pendente=$('#sheet [data-estudo-topico]:not(:checked)');if(pendente){pendente.closest('details')?.setAttribute('open','');pendente.scrollIntoView({block:'center',behavior:'instant'});} $$('#sheet [data-estudo-topico][data-concluido]').forEach(input=>input.addEventListener('change',()=>{if(!input.checked&&!confirm('Este assunto já foi concluído. Tem certeza que deseja desmarcá-lo desta sessão?'))input.checked=true;}));},100);
   let prova=null;
   const provaUpload=renderProvaPicker($('#estProva'), (url,tipo)=>{ prova={url,tipo}; });
   const logId=uid();
