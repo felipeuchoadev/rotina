@@ -2787,6 +2787,16 @@ function folhasDoNo(m,no){
   andar(no); return folhas;
 }
 function progressoConteudos(lista){ const total=lista.length,done=lista.filter(c=>c.done).length; return {total,done,pct:total?Math.round(done/total*100):0}; }
+function reconciliarConclusoesHistoricas(m){
+  let mudou=false;const mid=String(m.id);
+  conteudosMateria(m).forEach(c=>{if(c.done)return;const feito=(S.estudoLogs||[]).some(l=>{
+    const mesmaMateria=String(l.materiaId||'')===mid||(Array.isArray(l.materiaIds)&&l.materiaIds.some(id=>String(id)===mid));
+    if(!mesmaMateria)return false;
+    return (Array.isArray(l.conteudoRefs)&&l.conteudoRefs.some(ref=>String(ref.conteudoId)===String(c.id)))||(Array.isArray(l.conteudos)&&l.conteudos.some(id=>String(id)===String(c.id)));
+  });if(feito){c.done=true;c.concluidoEm=c.concluidoEm||todayISO();mudou=true;}});
+  if(mudou)save('estudo:materias').catch(()=>{});
+  return mudou;
+}
 function caminhoConteudo(m,c){ const nomes=[],vistos=new Set(); let atual=c; while(atual&&!vistos.has(String(atual.id))){vistos.add(String(atual.id));nomes.unshift(atual.nome);atual=conteudosMateria(m).find(x=>String(x.id)===String(atual.parentId));} return nomes.join(' → '); }
 function conteudosOrdenados(m,grupoId){ const todos=conteudosMateria(m,grupoId),out=[],vistos=new Set(); const andar=(c,nivel)=>{if(vistos.has(String(c.id)))return;vistos.add(String(c.id));out.push({conteudo:c,nivel});filhosConteudo(m,c.id).filter(x=>String(x.grupoId)===String(grupoId)).forEach(x=>andar(x,nivel+1));}; todos.filter(c=>!c.parentId||!todos.some(x=>String(x.id)===String(c.parentId))).forEach(c=>andar(c,0)); todos.forEach(c=>andar(c,0)); return out; }
 function prepararEstruturaMateria(m){
@@ -2982,6 +2992,7 @@ function renderNosConteudo(m,grupoId,parentId=null,edit=false,nivel=0){
   return irmaos.map(c=>{ const filhos=filhosConteudo(m,c.id).filter(x=>String(x.grupoId)===String(grupoId)),p=progressoConteudos(folhasDoNo(m,c)),aberto=estudoConteudosAbertos.has(String(c.id)),concluido=p.total>0&&p.done===p.total; return `<div class="study-tree-node ${aberto?'open':''} ${concluido?'done':''}" style="--tree-depth:${nivel}"><div class="study-tree-node-row"><button type="button" class="study-tree-node-main" ${filhos.length?`data-toggle-content="${c.id}"`:''}><span class="dot"></span><span class="txt"><span class="t materia-content-name">${esc(c.nome)}</span>${filhos.length?`<span class="s">${p.done}/${p.total} subassuntos</span>`:(c.tempoMs?`<span class="s">${fmtDur(c.tempoMs)}</span>`:'')}</span></button><span class="study-tree-pct">${p.pct}%</span>${edit?`<button type="button" class="study-tree-add" data-add-sub="${c.id}" data-mid="${m.id}" aria-label="Adicionar subassunto em ${esc(c.nome)}" title="Adicionar subassunto">＋</button>`:''}${filhos.length?`<button type="button" class="study-tree-node-caret" data-toggle-content="${c.id}" aria-label="${aberto?'Fechar':'Abrir'} ${esc(c.nome)}">›</button>`:'<span class="study-tree-node-caret-spacer" aria-hidden="true"></span>'}</div>${filhos.length?`<div class="study-tree-node-children">${renderNosConteudo(m,grupoId,c.id,edit,nivel+1)}</div>`:''}</div>`; }).join('');
 }
 function renderMaterias(){
+  (S.materias||[]).forEach(reconciliarConclusoesHistoricas);
   const edit=S.config.editMode;
   $('#estMaterias').innerHTML = S.materias.length ? `<div class="study-tree">${S.materias.map(m=>{
     prepararEstruturaMateria(m); const pMat=progressoConteudos(folhasConteudo(m)),matOpen=estudoMateriasAbertas.has(String(m.id));
@@ -3122,6 +3133,7 @@ function posEstudo(sess){
   const m=S.materias.find(x=>String(x.id)===String(sess.refId));
   if(!m){toast('A matéria desta sessão não está mais disponível.');return;}
   prepararEstruturaMateria(m);
+  reconciliarConclusoesHistoricas(m);
   const assuntos=folhasConteudo(m);
   const assuntosHtml=`<div class="small muted" style="margin-top:12px">Selecione os assuntos estudados. Abra cada conteúdo para ver a organização e subassuntos.</div>${arvoreAssuntosSessao(m)}`;
   openSheet(`
