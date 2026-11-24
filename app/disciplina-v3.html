@@ -1721,12 +1721,12 @@ async function reconciliarEstadoServidor(){
   if(_reconcileBusy||!S||!authToken||offQueue().length||Date.now()-_reconcileAt<1200)return;
   _reconcileBusy=true;_reconcileAt=Date.now();
   try{
-    const versoesAntes={..._stateVersoes};
+    const versoesAntes={..._stateVersoes}; let mudou=false;
     const remoto=await api('/state');
     const cacheSeguro={...(remoto||{})};
-    Object.entries(remoto||{}).forEach(([chave,valor])=>{const prop=cameMap(chave);if(!prop||valor==null)return;if(_storeWriteChains[chave]||offQueue().some(item=>item.chave===chave)||(chave==='rotina:dias'&&rotinaCheckQueue().length)||Number(_stateVersoes[chave]||0)!==Number(versoesAntes[chave]||0)){cacheSeguro[chave]=S[prop];return;}if(chave==='rotina:dias')valor=mergeRotinaDiasLocal(S.rotinaDias,valor);S[prop]=valor;try{localStorage.setItem(userStorageKey('local:'+chave),JSON.stringify(valor))}catch{}});
+    Object.entries(remoto||{}).forEach(([chave,valor])=>{const prop=cameMap(chave);if(!prop||valor==null)return;if(_storeWriteChains[chave]||offQueue().some(item=>item.chave===chave)||(chave==='rotina:dias'&&rotinaCheckQueue().length)||Number(_stateVersoes[chave]||0)!==Number(versoesAntes[chave]||0)){cacheSeguro[chave]=S[prop];return;}if(chave==='rotina:dias')valor=mergeRotinaDiasLocal(S.rotinaDias,valor);try{if(JSON.stringify(S[prop])!==JSON.stringify(valor))mudou=true}catch{}S[prop]=valor;try{localStorage.setItem(userStorageKey('local:'+chave),JSON.stringify(valor))}catch{}});
     try{localStorage.setItem(userStorageKey('cache:st'),JSON.stringify(cacheSeguro))}catch{}
-    if(activeTab&&_syncPodeRender())go(activeTab);
+    if(mudou&&activeTab&&_syncPodeRender())go(activeTab);
   }catch(e){}finally{_reconcileBusy=false;}
 }
 function startSyncWatchdog(){
