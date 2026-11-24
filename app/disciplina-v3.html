@@ -417,6 +417,7 @@ html.chat-open,body.chat-open{overflow:hidden!important;overscroll-behavior:none
 .story-compose-box{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.story-compose-box .story-editor-media{min-height:180px;max-height:42dvh}.story-compose-box #storyLegenda{display:block;flex:0 0 auto;min-height:68px}.story-editor-media{position:relative;display:flex;align-items:center;justify-content:center;min-height:260px;overflow:hidden;background:#000;border-radius:16px}.story-editor-media img,.story-editor-media video{display:block;max-width:100%;max-height:58dvh;object-fit:contain;transition:transform .2s}.story-editor-tools{display:flex;gap:8px;overflow-x:auto;flex:0 0 auto}.story-editor-tools:empty{display:none}.story-editor-tools button{white-space:nowrap;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:999px;padding:9px 13px;font-weight:700}
 .story-trimmer{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:12px}.story-trimmer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.story-trimmer-time{font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--accent2)}.story-trimmer-track{position:relative;height:42px;border-radius:10px;background:var(--surface);overflow:hidden}.story-trimmer-selection{position:absolute;inset-block:0;border:2px solid #fff;border-radius:8px;background:color-mix(in srgb,var(--accent) 42%,transparent);pointer-events:none}.story-trimmer-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;pointer-events:none;appearance:none}.story-trimmer-track input:first-of-type{z-index:2}.story-trimmer-track input:last-of-type{z-index:3}.story-trimmer-track input::-webkit-slider-thumb{appearance:none;width:14px;height:42px;border-radius:4px;background:#fff;border:2px solid var(--accent);pointer-events:auto;cursor:ew-resize}.story-trimmer-track input::-moz-range-thumb{width:14px;height:38px;border-radius:4px;background:#fff;border:2px solid var(--accent);pointer-events:auto;cursor:ew-resize}.story-trimmer-labels{display:flex;justify-content:space-between;margin-top:7px;font-size:12px;color:var(--text-dim)}
 .camera-overlay{position:fixed;inset:0;z-index:130;background:#000;display:flex;flex-direction:column;color:#fff}.camera-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 10px}.camera-top button,.camera-mode button{border:0;color:#fff;background:rgba(255,255,255,.14);border-radius:999px;padding:10px 15px;font-weight:800}.camera-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}.camera-stage video{width:100%;height:100%;object-fit:contain}.camera-bottom{padding:12px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}.camera-mode{display:flex;gap:8px}.camera-mode button.on{background:var(--accent)}.camera-shot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:transparent;box-shadow:inset 0 0 0 5px #000}.camera-shot.recording{background:#e02032;border-radius:20px;transform:scale(.72)}
+.sess-topic-tree{margin:12px 0 4px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface2)}.sess-topic-group{border-bottom:1px solid var(--line)}.sess-topic-group:last-child{border-bottom:0}.sess-topic-group>summary{list-style:none;cursor:pointer;padding:14px 15px;display:flex;align-items:center;gap:9px;font-weight:850;color:var(--text)}.sess-topic-group>summary::-webkit-details-marker{display:none}.sess-topic-group>summary:before{content:'›';display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent2);font-size:20px;line-height:1;transition:transform .18s}.sess-topic-group[open]>summary:before{transform:rotate(90deg)}.sess-topic-group>summary small{margin-left:auto;color:var(--text-dim);font-weight:700}.sess-topic-branch{margin:0 12px 10px 27px;padding-left:12px;border-left:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}.sess-topic-parent{padding:10px 8px 4px;color:var(--text);font-size:13px;font-weight:800;line-height:1.35}.sess-topic-parent:before{content:'▾';color:var(--accent2);margin-right:7px}.sess-topic-leaf{display:flex;align-items:flex-start;gap:10px;padding:11px 9px;margin:4px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}.sess-topic-leaf input{width:19px;height:19px;flex:0 0 auto;margin-top:2px;accent-color:var(--accent)}.sess-topic-leaf .txt{min-width:0;line-height:1.35}.sess-topic-leaf .name{display:block;color:var(--text);font-size:12.5px}.sess-topic-leaf .state{display:block;margin-top:3px;color:var(--ok);font-size:10.5px;font-weight:800}
 .emoji-panel{display:none;background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:8px;margin:4px 0 8px;max-height:min(228px,32dvh);overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.28);flex:0 0 auto}
 .emoji-panel.open{display:block}.emoji-tabs{display:flex;gap:3px;overflow-x:auto;padding:0 0 7px;border-bottom:1px solid var(--line);scrollbar-width:none}.emoji-tabs::-webkit-scrollbar{display:none}.emoji-tabs button{flex:0 0 38px!important;height:34px}.emoji-tabs button.recent{flex-basis:auto!important;display:flex;align-items:center;gap:5px;padding-inline:9px}.emoji-tabs button.recent small{font:700 11px system-ui;color:var(--text)}.emoji-tabs button.on{background:color-mix(in srgb,var(--accent) 22%,var(--surface))!important}.emoji-grid{display:grid;grid-template-columns:repeat(9,minmax(30px,1fr));gap:3px;max-height:min(174px,24dvh);overflow-y:auto;overscroll-behavior:contain;padding-top:7px}.emoji-panel button{border:0;background:transparent;border-radius:10px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:23px;line-height:1;padding:7px 3px;cursor:pointer}.emoji-panel button:hover,.emoji-panel button:active{background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
 @media(max-width:520px){.emoji-panel{max-height:min(204px,27dvh)}.emoji-grid{grid-template-columns:repeat(8,minmax(30px,1fr));max-height:min(150px,20dvh)}}
@@ -890,7 +891,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v193';
+const APP_BUILD = 'redzone-v194';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -2257,7 +2258,8 @@ function addDiasISO(iso,n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDa
 // Também migra dados antigos (que começavam num dia qualquer) pra segunda, pra o rótulo SEG..DOM bater com a data real.
 function ensureWeeksCoverToday(){
   const monHoje=mondayOfISO(todayISO());
-  if(!S.treinoWeeks||!S.treinoWeeks.length){ S.treinoWeeks=[{id:uid(), startISO:monHoje, exec:{}}]; save('treino:weeks'); return; }
+  if(!Array.isArray(S.treinoWeeks)){ S.treinoWeeks=[{id:uid(), startISO:monHoje, exec:{}}]; save('treino:weeks'); return; }
+  if(!S.treinoWeeks.length)return; // Lista vazia é um reset intencional; não recriar semanas apagadas.
   let changed=false;
   // 1) ancora toda semana na segunda-feira
   S.treinoWeeks.forEach(w=>{ const m=mondayOfISO(w.startISO); if(w.startISO!==m){ w.startISO=m; changed=true; } });
@@ -2278,9 +2280,10 @@ function ensureWeeksCoverToday(){
 function renderTreinos(){
   ensureWeeksCoverToday();
   const edit=S.config.editMode;
+  const temSemanas=S.treinoWeeks.length>0;
   if(!edit||!DIAS.includes(treinoDiaSel)) treinoDiaSel=hojeDia();
   const atual=weekContainingToday();
-  if(!edit||treinoSemanaSel<0||!S.treinoWeeks[treinoSemanaSel]) treinoSemanaSel=Math.max(0,atual);
+  if(!edit||treinoSemanaSel<0||!S.treinoWeeks[treinoSemanaSel]) treinoSemanaSel=temSemanas?Math.max(0,atual): -1;
   const wk = S.treinoWeeks;
   const semanaAtual=atual>=0?wk[atual]:null;
   const diasFeitosAtual=semanaAtual?DIAS.filter((_,di)=>treinouNoDia(weekDayISO(semanaAtual.startISO,di))).length:0;
@@ -2291,10 +2294,10 @@ function renderTreinos(){
     <h2 class="training-week-title">${esc(tituloSemana)}</h2>
     <div class="training-week-meta"><span>${esc(periodoSemana)}</span><b>${diasFeitosAtual}/7 dias concluídos</b></div>
     <div class="training-week-progress"><i style="width:${Math.round(diasFeitosAtual/7*100)}%"></i></div>
-  </section>`:'';
-  const editorSemana=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px"><h2 class="section-title" style="margin:0">Editor da semana ${treinoSemanaSel+1}</h2>${editToggleHint()}</div>
+  </section>`:(!temSemanas?`<section class="training-week-hero"><h2 class="training-week-title">Nenhuma semana planejada</h2><p class="small muted">Seu histórico de treinos e recordes continua salvo. Ative o modo de edição para criar a Semana 1.</p></section>`:'');
+  const editorSemana=temSemanas?`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px"><h2 class="section-title" style="margin:0">Editor da semana ${treinoSemanaSel+1}</h2>${editToggleHint()}</div>
     <div class="days" id="treinoDays">${DIAS.map(d=>dayChip(d,treinoDiaSel,S.treinoWeeks[treinoSemanaSel]?.startISO)).join('')}</div><div id="treinoDia"></div>
-    <button class="btn" id="saveTreinoWeek" style="margin-top:8px">✓ Salvar semana ${treinoSemanaSel+1}</button>`;
+    <button class="btn" id="saveTreinoWeek" style="margin-top:8px">✓ Salvar semana ${treinoSemanaSel+1}</button>`:`<div id="treinoDia"></div>`;
   const html = `
     ${topbar('TREINOS')}
     ${edit?`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px"><h2 class="section-title" style="margin:0">Planejamento das semanas</h2>${editToggleHint()}</div><div id="treinoWeeks"></div><button class="btn ghost" id="addWeek" style="margin:8px 0 22px">＋ Nova semana</button>${editorSemana}`:
@@ -2309,7 +2312,7 @@ function renderTreinos(){
   $('#scr-treinos').innerHTML=html;
   $$('#treinoDays .day').forEach(c=> c.onclick=()=>{ const dia=c.dataset.d; if(!edit&&!podeExecutarDia(dia,true,'TREINOS')) return; treinoDiaSel=dia; renderTreinoDia(); $$('#treinoDays .day').forEach(x=>x.classList.toggle('sel',x.dataset.d===treinoDiaSel)); });
   if(edit) $('#addWeek').onclick=addTreinoWeek;
-  if(edit) $('#saveTreinoWeek').onclick=async()=>{await save('treino:weeks');toast(`Semana ${treinoSemanaSel+1} salva.`);renderTreinoWeeks()};
+  if(edit&&temSemanas) $('#saveTreinoWeek').onclick=async()=>{await save('treino:weeks');toast(`Semana ${treinoSemanaSel+1} salva.`);renderTreinoWeeks()};
   $('#addRec').onclick=()=>editRecordeSheet(null);
   renderTreinoDia(); renderTreinoWeeks(); renderRecordes(); renderRelatorio('treinoRelatorio','treino');
 }
@@ -2370,6 +2373,7 @@ function podeExecutarDia(dia, avisar=true, area=''){
 
 function renderTreinoDia(){
   const edit=S.config.editMode; const d=treinoDiaSel;
+  if(edit&&!S.treinoWeeks.length){$('#treinoDia').innerHTML='<div class="card"><p class="muted small">Crie a Semana 1 para planejar os exercícios. O histórico já realizado será mantido.</p></div>';return;}
   const plano=edit?planoTreinoDaSemana(treinoSemanaSel,true):planoTreinoDaSemana(weekContainingToday(),false);
   const list=plano[d]||[];
   const wi=edit?treinoSemanaSel:weekContainingToday(),dataDia=S.treinoWeeks[wi]?.startISO?weekDayISO(S.treinoWeeks[wi].startISO,DIAS.indexOf(d)):todayISO(),semana=edit?`Semana ${treinoSemanaSel+1} · `:'';
@@ -2401,6 +2405,7 @@ function renderTreinoDia(){
   }
 }
 function editExecSheet(dia, exId){
+  if(!S.treinoWeeks?.[treinoSemanaSel])return toast('Crie uma semana antes de editar exercícios.');
   const semanaId=S.treinoWeeks[treinoSemanaSel]?.id,plano=planoTreinoDaSemana(treinoSemanaSel,true);
   const ex = exId ? plano[dia].find(x=>x.id===exId) : {nome:'',desc:''};
   openSheet(`
@@ -2431,10 +2436,10 @@ function editExecSheet(dia, exId){
   };
 }
 function addTreinoWeek(){
-  const last=S.treinoWeeks[S.treinoWeeks.length-1];
-  const start=new Date(last.startISO); start.setDate(start.getDate()+7);
-  S.treinoWeeks.push({id:uid(), startISO:start.toISOString().slice(0,10), exec:{}, template:clonarPlanoTreino(last.template||S.treinoTemplate)});
-  treinoSemanaSel=S.treinoWeeks.length-1;treinoDiaSel='seg'; save('treino:weeks'); renderTreinos(); toast('Nova semana criada.');
+  const last=S.treinoWeeks.at(-1),inicio=last?addDiasISO(last.startISO,7):mondayOfISO(todayISO());
+  const semana={id:uid(),startISO:inicio,exec:{},template:clonarPlanoTreino(last?.template||S.treinoTemplate)};
+  S.treinoWeeks.push(semana);treinoSemanaSel=S.treinoWeeks.length-1;treinoDiaSel='seg';
+  return save('treino:weeks').then(()=>{renderTreinos();toast(`Semana ${treinoSemanaSel+1} criada.`)}).catch(e=>{S.treinoWeeks=S.treinoWeeks.filter(w=>w.id!==semana.id);treinoSemanaSel=S.treinoWeeks.length-1;renderTreinos();toast(e.message||'Não foi possível criar a semana.');throw e});
 }
 // data ISO do dia `di` (0=seg..6=dom) de uma semana que começa em startISO
 function weekDayISO(startISO, di){ const dt=new Date(startISO+'T00:00:00'); dt.setDate(dt.getDate()+di); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
@@ -2518,7 +2523,11 @@ function renderPlanejamentoSemanas(){
       <div class="week-plan-move"><button data-week-up="${i}" ${i===0?'disabled':''} aria-label="Mover para cima">↑</button><button data-week-down="${i}" ${i===S.treinoWeeks.length-1?'disabled':''} aria-label="Mover para baixo">↓</button></div></div>
       <div class="week-plan-actions"><button class="btn sm" data-week-edit="${i}">✏️ Editar</button><button class="btn sm ghost" data-week-meta="${i}">📝 Descrição</button><button class="btn sm ghost" data-week-copy="${i}">⧉ Duplicar</button><button class="btn sm danger" data-week-del="${i}">🗑️ Excluir</button></div>
     </div>`;
-  }).join('')||'<p class="muted small">Nenhuma semana planejada.</p>';
+  }).join('')||'<p class="muted small">Nenhuma semana planejada. Você pode criar uma nova Semana 1.</p>';
+  if(S.treinoWeeks.length){
+    box.insertAdjacentHTML('beforeend','<div class="card" style="margin-top:12px"><p class="small muted">Recomece o planejamento pela Semana 1. Treinos realizados, histórico de sessões e recordes ficam preservados.</p><button class="btn sm danger" id="clearTrainingWeeks">🗑️ Excluir todas as semanas</button></div>');
+    $('#clearTrainingWeeks').onclick=excluirTodasSemanasTreino;
+  }
   $$('[data-week-edit]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();selecionarSemanaTreino(+b.dataset.weekEdit)});
   $$('[data-week-meta]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();editarDescricaoSemana(+b.dataset.weekMeta)});
   $$('[data-week-copy]',box).forEach(b=>b.onclick=e=>{e.stopPropagation();duplicarSemanaTreino(+b.dataset.weekCopy)});
@@ -2552,12 +2561,21 @@ async function moverSemanaTreino(i,dir){
   treinoSemanaSel=j;await save('treino:weeks');renderTreinos();toast(`Semana movida para a posição ${j+1}.`);
 }
 async function excluirSemanaTreino(i){
-  if(S.treinoWeeks.length<=1)return toast('É necessário manter pelo menos uma semana.');
+  if(!S.treinoWeeks[i])return;
   const w=S.treinoWeeks[i];
-  if(!confirm(`Excluir a Semana ${i+1}${w.descricao?` — ${w.descricao}`:''}?`))return;
-  const base=S.treinoWeeks[0].startISO;S.treinoWeeks.splice(i,1);
-  S.treinoWeeks.forEach((x,n)=>x.startISO=addDiasISO(base,n*7));
-  treinoSemanaSel=Math.min(i,S.treinoWeeks.length-1);await save('treino:weeks');renderTreinos();toast('Semana excluída.');
+  const ultima=S.treinoWeeks.length===1;
+  if(!confirm(`Excluir a Semana ${i+1}${w.descricao?` — ${w.descricao}`:''}?${ultima?' O plano ficará sem semanas até você criar outra.':''}\n\nTreinos já realizados e recordes serão mantidos.`))return;
+  const anterior=S.treinoWeeks.slice();S.treinoWeeks.splice(i,1);
+  treinoSemanaSel=S.treinoWeeks.length?Math.min(i,S.treinoWeeks.length-1):-1;
+  try{await save('treino:weeks');renderTreinos();toast(S.treinoWeeks.length?'Semana excluída.':'Plano limpo. Crie a Semana 1 quando quiser.');}
+  catch(e){S.treinoWeeks=anterior;renderTreinos();toast(e.message||'Não foi possível excluir a semana.');}
+}
+async function excluirTodasSemanasTreino(){
+  if(!S.treinoWeeks.length)return toast('Não há semanas para excluir.');
+  if(!confirm(`Excluir todas as ${S.treinoWeeks.length} semanas planejadas?\n\nTreinos já realizados, histórico de sessões e recordes serão mantidos. Depois você poderá criar uma nova Semana 1.`))return;
+  const anterior=S.treinoWeeks;S.treinoWeeks=[];treinoSemanaSel=-1;
+  try{await save('treino:weeks');renderTreinos();toast('Semanas excluídas. Histórico de treinos e recordes mantidos.');}
+  catch(e){S.treinoWeeks=anterior;renderTreinos();toast(e.message||'Não foi possível limpar o planejamento.');}
 }
 // ao tocar na semana travada: tremor + esculacho por ~5s
 // junta esculachos + desmotivações variadas pra semana travada
@@ -2617,6 +2635,7 @@ function verMidiaSimples(url, legenda, tipo=''){
     <a class="btn sm" href="${url}" download style="margin-top:10px;text-decoration:none;text-align:center;display:block">⬇️ Baixar</a>`);
 }
 function currentWeekIndex(){ const now=brasiliaNow(); now.setHours(0,0,0,0);
+  if(!S.treinoWeeks.length)return -1;
   let idx=0; S.treinoWeeks.forEach((w,i)=>{ const s=new Date(w.startISO); s.setHours(0,0,0,0); if(s<=now) idx=i; }); return idx; }
 // semana que CONTÉM hoje (startISO <= hoje < startISO+7); -1 se nenhuma
 function weekContainingToday(){ const t=todayISO(); for(let i=0;i<S.treinoWeeks.length;i++){ const s=S.treinoWeeks[i].startISO; const e=new Date(s+'T00:00:00'); e.setDate(e.getDate()+7); const eISO=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`; if(t>=s && t<eISO) return i; } return -1; }
@@ -3093,12 +3112,18 @@ function editMateriaSheet(mid){
     }
   };
 }
+function arvoreAssuntosSessao(m){
+  const todos=conteudosMateria(m), filhos=id=>todos.filter(c=>String(c.parentId||'')===String(id||''));
+  const folha=c=>{const kids=filhos(c.id),filhoHtml=kids.length?`<div class="sess-topic-branch">${kids.map(folha).join('')}</div>`:'';if(kids.length)return `<div class="sess-topic-parent">${esc(c.nome)}</div>${filhoHtml}`;return `<label class="sess-topic-leaf"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}"><span class="txt"><span class="name">${esc(c.nome)}</span>${c.done?'<span class="state">✓ já concluído · revisão</span>':''}</span></label>`};
+  const grupos=gruposMateria(m);if(!grupos.length)return '<p class="small muted">Esta matéria ainda não tem assuntos cadastrados. A sessão será registrada mesmo assim.</p>';
+  return `<div class="sess-topic-tree">${grupos.map(g=>{const roots=todos.filter(c=>String(c.grupoId)===String(g.id)&&!c.parentId),count=todos.filter(c=>String(c.grupoId)===String(g.id)).length;return `<details class="sess-topic-group" open><summary>${esc(g.nome)}<small>${count} ${count===1?'item':'itens'}</small></summary><div class="sess-topic-branch">${roots.length?roots.map(folha).join(''):'<span class="small muted">Conteúdo vazio.</span>'}</div></details>`}).join('')}</div>`;
+}
 function posEstudo(sess){
   const m=S.materias.find(x=>String(x.id)===String(sess.refId));
   if(!m){toast('A matéria desta sessão não está mais disponível.');return;}
   prepararEstruturaMateria(m);
   const assuntos=folhasConteudo(m);
-  const assuntosHtml=assuntos.length?`<details open style="margin:8px 0"><summary class="small" style="cursor:pointer;color:var(--accent2);font-weight:800">Assuntos de ${esc(m.nome)} (${assuntos.length})</summary><div style="margin-top:7px">${assuntos.map(c=>{const grupo=gruposMateria(m).find(g=>String(g.id)===String(c.grupoId));return `<label class="rowitem" style="padding:8px 4px"><input type="checkbox" data-estudo-topico data-mid="${esc(m.id)}" data-cid="${esc(c.id)}" style="width:20px;height:20px"><div class="txt"><div class="s materia-content-name">${esc(grupo?.nome?grupo.nome+' → '+caminhoConteudo(m,c):caminhoConteudo(m,c))}${c.done?' · ✅ já concluído (revisão)':''}</div></div></label>`}).join('')}</div></details>`:'<p class="small muted">Esta matéria ainda não tem assuntos cadastrados. A sessão será registrada mesmo assim.</p>';
+  const assuntosHtml=`<div class="small muted" style="margin-top:12px">Selecione os assuntos estudados. Abra cada conteúdo para ver a organização e subassuntos.</div>${arvoreAssuntosSessao(m)}`;
   openSheet(`
     <h3>Sessão encerrada</h3>
     <div class="card"><div style="display:flex;justify-content:space-around;text-align:center">
@@ -3112,6 +3137,7 @@ function posEstudo(sess){
     <label class="rowitem" style="cursor:pointer"><input type="checkbox" id="estPostar" style="width:22px;height:22px"><div class="txt"><div class="t">Postar no feed</div><div class="s">Depois de finalizar, escolhe legenda e público/privado.</div></div></label>
     <button class="btn ok" id="finEstudo">✅ Finalizar e registrar</button>
   `);
+  setTimeout(()=>{const pendente=$('#sheet [data-estudo-topico]:not(:checked)');if(!pendente)return;pendente.closest('details')?.setAttribute('open','');pendente.scrollIntoView({block:'center',behavior:'instant'});},100);
   let prova=null;
   const provaUpload=renderProvaPicker($('#estProva'), (url,tipo)=>{ prova={url,tipo}; });
   const logId=uid();
