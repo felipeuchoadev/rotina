@@ -891,7 +891,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v199';
+const APP_BUILD = 'redzone-v200';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -1005,8 +1005,12 @@ document.addEventListener('pointerdown',e=>{
 function toast(m,ms=3000){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove('show'),ms); }
 function uid(){ return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); }
 function esc(s){ const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
-function todayISO(){ const d=brasiliaNow(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function hojeDia(){ return DIAS[(brasiliaNow().getDay()+6)%7]; }
+// O dia operacional do Redzone vai das 06:00 às 05:59 do dia seguinte.
+// Assim, estudos e tarefas feitos durante a madrugada continuam pertencendo
+// ao dia anterior, sem zerar à meia-noite.
+function redzoneDayDate(){ return new Date(brasiliaNow().getTime()-6*60*60*1000); }
+function todayISO(){ const d=redzoneDayDate(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function hojeDia(){ return DIAS[(redzoneDayDate().getDay()+6)%7]; }
 // lê número aceitando vírgula (89,50 -> 89.5). Retorna NaN se vazio/invalido.
 function numBR(v){if(v==null)return NaN;let s=String(v).trim().replace(/\s|R\$/gi,'');if(!s)return NaN;const comma=s.lastIndexOf(','),dot=s.lastIndexOf('.');if(comma>dot)s=s.replace(/\./g,'').replace(',','.');else if(dot>comma&&comma>=0)s=s.replace(/,/g,'');else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');return Number(s)}
 // peso: aceita com/sem vírgula. Sem separador e >300 => trata os 2 últimos dígitos como decimais (8895 -> 88,95).
