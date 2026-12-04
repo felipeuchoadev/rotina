@@ -891,7 +891,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v200';
+const APP_BUILD = 'redzone-v201';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -4125,8 +4125,8 @@ function compartilharNoFeedSheet(r){
   const ta=$('#cpTxt'); autoGrow(ta); ta.oninput=()=>autoGrow(ta);
   $('#cpEnviar').onclick=async()=>{
     const botao=$('#cpEnviar');if(!botao||botao.disabled)return;botao.disabled=true;botao.textContent='Publicando…';
-    try{ await api('/batalha/feed',{method:'POST',body:{texto:$('#cpTxt').value.trim(), midiaUrl:r.url||null, midiaTipo:r.url?(r.midiaTipo==='video'?'video':'foto'):null, tipo:r.tipo==='treino'?'treino':'manual', privado:$('#cpPriv').checked}}); closeSheet(); toast(`Publicado, ${patenteAtualNome()}! 📣`); if(activeTab==='batalha') renderBatalha(); }
-    catch(e){ botao.disabled=false;botao.textContent='Publicar';toast(e?.data?.erro||e?.message||'Falha ao publicar. A mídia continua anexada; tente novamente.'); }
+    try{ await api('/batalha/feed',{method:'POST',body:{texto:$('#cpTxt').value.trim(), midiaUrl:r.url||null, midiaTipo:r.url?(r.midiaTipo==='video'?'video':'foto'):null, tipo:r.tipo==='treino'?'treino':'manual', privado:$('#cpPriv').checked}}); try{localStorage.removeItem(userStorageKey('feed:publicacao-pendente'))}catch{} closeSheet(); toast(`Publicado, ${patenteAtualNome()}! 📣`); if(activeTab==='batalha') renderBatalha(); }
+    catch(e){ botao.disabled=false;botao.textContent='Publicar'; if(e?.status===401){try{localStorage.setItem(userStorageKey('feed:publicacao-pendente'),JSON.stringify({at:Date.now(),texto:$('#cpTxt').value.trim(),midiaUrl:r.url||null,midiaTipo:r.url?(r.midiaTipo==='video'?'video':'foto'):null,tipo:r.tipo==='treino'?'treino':'manual',privado:$('#cpPriv').checked}))}catch{} toast('Sua sessão expirou. O estudo e as horas já foram salvos; entre novamente e tente publicar.');}else toast(e?.data?.erro||e?.message||'Falha ao publicar. A mídia continua anexada; tente novamente.'); }
   };
 }
 
