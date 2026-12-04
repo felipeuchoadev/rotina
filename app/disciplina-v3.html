@@ -834,7 +834,8 @@ if(tokenPayload().supportAdminId&&!sessionStorage.getItem('rz:admin:returnToken'
 function userStorageKey(nome){ const dono=tokenOwner(); return dono?`disc:user:${dono}:${nome}`:`disc:sem-conta:${nome}`; }
 function limparLocalDoUsuario(dono){ if(!dono) return; try{ const ks=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(Boolean); ks.filter(k=>k.startsWith(`disc:user:${dono}:`)).forEach(k=>localStorage.removeItem(k)); }catch{} }
 function limparLegadoGlobal(){ try{ const ks=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(Boolean); ['disc:queue','disc:cache:me','disc:cache:st',...ks.filter(k=>k.startsWith('disc:local:'))].forEach(k=>localStorage.removeItem(k)); }catch{} }
-function setToken(t){ const anterior=tokenOwner(authToken), proximo=tokenOwner(t); if(anterior&&anterior!==proximo) limparLocalDoUsuario(anterior); authToken=t; if(t) localStorage.setItem('disc:token',t); else localStorage.removeItem('disc:token'); if(!t) try{sirenStop();}catch{} }
+function setToken(t){ const anterior=tokenOwner(authToken), proximo=tokenOwner(t); // Ao expirar, preserve cache/fila para recuperar o progresso após novo login.
+  if(anterior&&proximo&&anterior!==proximo) limparLocalDoUsuario(anterior); authToken=t; if(t) localStorage.setItem('disc:token',t); else localStorage.removeItem('disc:token'); if(!t) try{sirenStop();}catch{} }
 limparLegadoGlobal();
 async function api(path,{method='GET',body,auth=true}={}){
   const headers={}; if(body!==undefined) headers['Content-Type']='application/json';
@@ -891,7 +892,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v201';
+const APP_BUILD = 'redzone-v202';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
