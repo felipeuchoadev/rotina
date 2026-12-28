@@ -46,6 +46,8 @@ model Usuario {
   commentLikes FeedCommentLike[]
   seguindo    Follow[]      @relation("seguidor")
   seguidores  Follow[]      @relation("seguido")
+  pedidosSeguindoEnviados FollowRequest[] @relation("pedidoDe")
+  pedidosSeguindoRecebidos FollowRequest[] @relation("pedidoPara")
   bloqueados  Block[]       @relation("bloqueador")
   bloqueadoPor Block[]      @relation("bloqueado")
   notificacoes Notificacao[] @relation("destinatario")
@@ -158,6 +160,18 @@ model Follow {
 
   @@id([seguidorId, seguidoId])
   @@map("follows")
+}
+
+model FollowRequest {
+  de        Usuario @relation("pedidoDe", fields: [deId], references: [id], onDelete: Cascade)
+  deId      String
+  para      Usuario @relation("pedidoPara", fields: [paraId], references: [id], onDelete: Cascade)
+  paraId    String
+  criadoEm  DateTime @default(now())
+
+  @@id([deId, paraId])
+  @@index([paraId, criadoEm])
+  @@map("follow_requests")
 }
 
 model Block {

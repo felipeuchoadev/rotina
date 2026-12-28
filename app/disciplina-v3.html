@@ -892,7 +892,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v205';
+const APP_BUILD = 'redzone-v206';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -4530,7 +4530,7 @@ async function abrirPerfil(username){
   if(!d.isEu&&!sessionStorage.getItem('rz:admin:returnToken'))api('/batalha/perfil/'+encodeURIComponent(username)+'/visualizacao',{method:'POST',body:{tipo:'perfil'}}).catch(()=>{});
   const acoes = d.isEu ? '' : d.meBloqueou ? '<p class="muted small">Este usuário te bloqueou.</p>' : `
     <div style="display:flex;gap:8px;margin:14px 0">
-      <button class="btn ${d.isSeguindo?'ghost':''}" id="pfSeguir" style="flex:1">${d.isSeguindo?'Seguindo ✓':'＋ Seguir'}</button>
+      <button class="btn ${d.isSeguindo||d.pedidoPendente?'ghost':''}" id="pfSeguir" style="flex:1">${d.isSeguindo?'Seguindo ✓':d.pedidoPendente?'Pedido enviado':'＋ Seguir'}</button>
       <button class="btn ghost" id="pfMsg" style="flex:1">✉️ Mensagem</button>
     </div>
     <button class="btn ghost sm" id="pfBloquear" style="width:auto">${d.euBloqueei?'Desbloquear':'Bloquear'}</button>`;
@@ -4574,7 +4574,7 @@ async function abrirListaSocial(username,tipo){
   const linhas=lista.length?lista.map(u=>`<div class="rowitem" data-social-user="${esc(u.username)}" style="cursor:pointer">
     ${avatarHTML({nome:u.nomeGuerra,foto:u.fotoUrl,genero:u.genero},'avatar sm')}
     <div class="txt"><div class="t">${esc(u.nomeGuerra)}</div><div class="s">@${esc(u.username)}</div></div>
-    ${u.isEu?'':`<button class="btn sm ${u.isSeguindo?'ghost':''}" data-social-follow="${esc(u.username)}" style="width:auto;min-width:94px">${u.isSeguindo?'Seguindo ✓':'＋ Seguir'}</button>`}
+    ${u.isEu?'':`<button class="btn sm ${u.isSeguindo||u.pedidoPendente?'ghost':''}" data-social-follow="${esc(u.username)}" style="width:auto;min-width:94px">${u.isSeguindo?'Seguindo ✓':u.pedidoPendente?'Pedido enviado':'＋ Seguir'}</button>`}
   </div>`).join(''):`<p class="muted small" style="padding:16px 0">${tipo==='seguidores'?'Ainda não há seguidores.':'Ainda não segue ninguém.'}</p>`;
   openSheet(`<button class="sheet-close" id="socialBack">‹</button><h3>${titulo}</h3><div id="socialLista">${linhas}</div>`);
   $('#socialBack').onclick=()=>abrirPerfil(username);

@@ -251,10 +251,11 @@ batalhaRouter.get('/perfil/:username', async (req, res) => {
   const u = await prisma.usuario.findUnique({ where: { username: String(req.params.username).toLowerCase() } });
   if (!u) return res.status(404).json({ erro: 'Usuário não encontrado.' });
   const isEu = u.id === req.userId;
-  const [seguidores, seguindo, sigoEu, blkEu, blkMe] = await Promise.all([
+  const [seguidores, seguindo, sigoEu, pedidoEu, blkEu, blkMe] = await Promise.all([
     prisma.follow.count({ where: { seguidoId: u.id } }),
     prisma.follow.count({ where: { seguidorId: u.id } }),
     prisma.follow.findUnique({ where: { seguidorId_seguidoId: { seguidorId: req.userId, seguidoId: u.id } } }),
+    prisma.followRequest.findUnique({ where: { deId_paraId: { deId: req.userId, paraId: u.id } } }),
     prisma.block.findUnique({ where: { usuarioId_bloqueadoId: { usuarioId: req.userId, bloqueadoId: u.id } } }),
     prisma.block.findUnique({ where: { usuarioId_bloqueadoId: { usuarioId: u.id, bloqueadoId: req.userId } } }),
   ]);
@@ -266,7 +267,7 @@ batalhaRouter.get('/perfil/:username', async (req, res) => {
   }) : [];
   res.json({
     usuario: { id: u.id, username: u.username, nomeGuerra: u.nomeGuerra, bio:u.bio, fotoUrl: u.fotoUrl, genero: u.genero, privado: u.privado, idade: u.idade, pesoKg: u.pesoKg, alturaCm: u.alturaCm, xp: u.xp, patente: rankOf(u.xp).id, patenteNome: rankOf(u.xp).name, recordes: null },
-    seguidores, seguindo, isEu, isSeguindo: !!sigoEu, euBloqueei: !!blkEu, meBloqueou, podeVer: podeVer && !meBloqueou, posts,
+    seguidores, seguindo, isEu, isSeguindo: !!sigoEu, pedidoPendente: !!pedidoEu, euBloqueei: !!blkEu, meBloqueou, podeVer: podeVer && !meBloqueou, posts,
   });
 });
 
@@ -302,10 +303,33 @@ batalhaRouter.post('/seguir/:username', async (req, res) => {
   const key = { seguidorId_seguidoId: { seguidorId: req.userId, seguidoId: alvo.id } };
   const existe = await prisma.follow.findUnique({ where: key });
   if (existe) { await prisma.follow.delete({ where: key }); return res.json({ seguindo: false }); }
+  if (alvo.privado) {
+    const pedidoKey={deId_paraId:{deId:req.userId,paraId:alvo.id}};
+    const pendente=await prisma.followRequest.findUnique({where:pedidoKey});
+    if(pendente){ await prisma.followRequest.delete({where:pedidoKey}); return res.json({seguindo:false,pendente:false,cancelado:true}); }
+    await prisma.followRequest.create({data:{deId:req.userId,paraId:alvo.id}});
+    const me=await prisma.usuario.findUnique({where:{id:req.userId},select:{username:true,nomeGuerra:true}});
+    await notificar(alvo.id,'pedido_seguir',`${me.nomeGuerra} quer seguir você`,me.username);
+    return res.json({seguindo:false,pendente:true});
+  }
   await prisma.follow.create({ data: { seguidorId: req.userId, seguidoId: alvo.id } });
   const me = await prisma.usuario.findUnique({ where: { id: req.userId }, select: { username: true, nomeGuerra: true } });
   notificar(alvo.id, 'seguidor', `${me.nomeGuerra} começou a te seguir`, me.username);
   res.json({ seguindo: true });
+});
+
+batalhaRouter.get('/pedidos-seguir', async (req,res)=>{
+  const rows=await prisma.followRequest.findMany({where:{paraId:req.userId},orderBy:{criadoEm:'desc'},include:{de:{select:pubSel}}});
+  res.json({pedidos:rows});
+});
+batalhaRouter.post('/pedidos-seguir/:username/:acao(aceitar|recusar)', async (req,res)=>{
+  const de=await prisma.usuario.findUnique({where:{username:String(req.params.username).toLowerCase()},select:{id:true,username:true,nomeGuerra:true}});
+  if(!de)return res.status(404).json({erro:'Usuário não encontrado.'});
+  const key={deId_paraId:{deId:de.id,paraId:req.userId}};
+  const pedido=await prisma.followRequest.findUnique({where:key}); if(!pedido)return res.status(404).json({erro:'Pedido não encontrado.'});
+  await prisma.followRequest.delete({where:key});
+  if(req.params.acao==='aceitar'){await prisma.follow.create({data:{seguidorId:de.id,seguidoId:req.userId}});const me=await prisma.usuario.findUnique({where:{id:req.userId},select:{username:true,nomeGuerra:true}});await notificar(de.id,'pedido_aceito',`${me.nomeGuerra} aceitou seu pedido para seguir`,me.username);}
+  res.json({ok:true,aceito:req.params.acao==='aceitar'});
 });
 
 // ---- Bloquear / desbloquear (remove follows nos dois sentidos) ----
