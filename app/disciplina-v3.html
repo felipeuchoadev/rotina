@@ -892,7 +892,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v202';
+const APP_BUILD = 'redzone-v203';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -1711,7 +1711,7 @@ async function enterApp(){
   activeTab=abaSalva; renderNav(); go(abaSalva,true,true);
   renderSupportBanner();
   try{ history.replaceState({rzTab:abaSalva},'',location.href); }catch(e){}
-  startClock(); startTryHard(); startAlarmes(); connectSocket(); reportXP(); flushQueue(); flushRotinaCheckQueue();
+  startClock(); startTryHard(); startAlarmes(); connectSocket(); reportXP(); flushQueue(); flushRotinaCheckQueue(); setTimeout(restaurarSessaoTimer,150);
   startSyncWatchdog();
   if(S.config.notif&&!S.profile.isAdmin&&!emModoSuporte()) subscribePush();
   if(S.profile.isAdmin&&!emModoSuporte()) desvincularPushDesteAcesso();
@@ -2652,9 +2652,14 @@ function updateCountdowns(){ $$('[data-cd]').forEach(el=>{ const secs=Math.max(0
 ========================================================================= */
 let timerSession = null; // {tipo, dia, refId, grupoId, startedAt, elapsedMs, pausedMs, pausedAt, running}
 let timerRAF=null;
+const TIMER_DRAFT_KEY='redzone:timer:active';
+function persistirSessaoTimer(){try{if(timerSession)localStorage.setItem(userStorageKey(TIMER_DRAFT_KEY),JSON.stringify(timerSession));else localStorage.removeItem(userStorageKey(TIMER_DRAFT_KEY));}catch{}}
+document.addEventListener('visibilitychange',()=>{if(timerSession)persistirSessaoTimer();});
+window.addEventListener('pagehide',()=>{if(timerSession)persistirSessaoTimer();});
 function startSession(tipo, dia, refId, grupoId=null){
   if(!podeExecutarDia(dia)) return;
   timerSession = { tipo, dia, refId, grupoId, startedAt:null, elapsedMs:0, pausedMs:0, pausedAt:null, running:false, awaitingStart:true };
+  persistirSessaoTimer();
   const exercicio=tipo==='treino'?planoTreinoAtual(dia).find(x=>x.id===refId):null;
   const nome = tipo==='treino' ? (exercicio?.nome||'Treino')
                                : (refId==null?'FOCO LIVRE':S.materias.find(m=>String(m.id)===String(refId))?.nome||'Estudo');
@@ -2671,6 +2676,7 @@ function startSession(tipo, dia, refId, grupoId=null){
   clearInterval(window._tauntTimer); window._tauntTimer=setInterval(()=>{ if(!timerSession.running) rollTaunt(); },6000);
 }
 function rollTaunt(){ const pool = timerSession.tipo==='treino'?ESC_TREINO:ESC_ESTUDO; $('#timerTaunt').textContent = timerSession.running?'':pool[Math.floor((Date.now()/6000)%pool.length)]; }
+function restaurarSessaoTimer(){try{const raw=localStorage.getItem(userStorageKey(TIMER_DRAFT_KEY));if(!raw)return;const salvo=JSON.parse(raw);if(!salvo?.tipo||!salvo?.dia||!podeExecutarDia(salvo.dia,false))return;startSession(salvo.tipo,salvo.dia,salvo.refId,salvo.grupoId);timerSession={...timerSession,...salvo};$('#timer').classList.add('show');$('#timerPauseBtn').textContent=timerSession.running?'Pausar':(timerSession.awaitingStart?'Iniciar':'Retomar');tickTimer();toast('Sessão de cronômetro recuperada.');}catch{}}
 function tickTimer(){
   cancelAnimationFrame(timerRAF);
   const loop=()=>{
@@ -2684,9 +2690,9 @@ function tickTimer(){
 // listeners anexados UMA vez:
 $('#timerPauseBtn').addEventListener('click', ()=>{
   if(!timerSession) return;
-  if(timerSession.awaitingStart){timerSession.awaitingStart=false;timerSession.running=true;timerSession.startedAt=Date.now();$('#timerPauseBtn').textContent='Pausar';$('#timerTaunt').textContent='';return;}
-  if(timerSession.running){ timerSession.running=false; timerSession.pausedAt=Date.now(); $('#timerPauseBtn').textContent='Retomar'; rollTaunt(); }
-  else { timerSession.pausedMs += Date.now()-timerSession.pausedAt; timerSession.pausedAt=null; timerSession.running=true; $('#timerTaunt').textContent=''; $('#timerPauseBtn').textContent='Pausar'; }
+  if(timerSession.awaitingStart){timerSession.awaitingStart=false;timerSession.running=true;timerSession.startedAt=Date.now();persistirSessaoTimer();$('#timerPauseBtn').textContent='Pausar';$('#timerTaunt').textContent='';return;}
+  if(timerSession.running){ timerSession.running=false; timerSession.pausedAt=Date.now(); persistirSessaoTimer(); $('#timerPauseBtn').textContent='Retomar'; rollTaunt(); }
+  else { timerSession.pausedMs += Date.now()-timerSession.pausedAt; timerSession.pausedAt=null; timerSession.running=true; persistirSessaoTimer(); $('#timerTaunt').textContent=''; $('#timerPauseBtn').textContent='Pausar'; }
 });
 $('#timerDemoToggle').addEventListener('click',()=>{const demo=$('#timerDemo'),ocultar=!demo.hidden;demo.hidden=ocultar;$('#timerDemoToggle').textContent=ocultar?'Mostrar vídeo':'Ocultar vídeo';$('#timer').classList.toggle('has-demo',!ocultar);if(ocultar)$('#timerDemoVideo').pause();});
 $('#timerFinishBtn').addEventListener('click', finishSession);
@@ -2707,6 +2713,7 @@ function finishSession(){
   $('#timer').classList.remove('show');
   $('#timerDemoVideo').pause();
   timerSession=null;
+  persistirSessaoTimer();
   // pós-sessão: mostrar tempos + pedir comprovação / conteúdos
   if(sess.tipo==='treino') posTreino(sess); else posEstudo(sess);
 }
@@ -3855,6 +3862,11 @@ function ativarCampoHorario(id){
 }
 // clicar num dia: editar atividades (modo edição) ou visualizar
 function diaRotinaSheet(iso){
+  // Entre 00:00 e 05:59, o dia operacional ainda é o anterior. Se a pessoa
+  // tocar no dia civil atual do calendário, redirecionamos para esse mesmo dia
+  // operacional, permitindo marcar/desmarcar normalmente durante a madrugada.
+  const agora=brasiliaNow(), calendarioISO=`${agora.getFullYear()}-${String(agora.getMonth()+1).padStart(2,'0')}-${String(agora.getDate()).padStart(2,'0')}`;
+  if(agora.getHours()<6&&iso===calendarioISO)iso=todayISO();
   const hoje=todayISO();
   const past=iso<hoje, isToday=iso===hoje;
   const editable=S.config.editMode&&!past;
@@ -5212,7 +5224,7 @@ function bindPasswordEyes(root){
 }
 function modalLock(on){document.documentElement.classList.toggle('modal-open',!!on);document.body.classList.toggle('modal-open',!!on)}
 let _sheetDraft=null,_sheetDraftDirty=false,_sheetSaveIntent=false,_sheetDraftObserver=null;
-function sheetDraftKey(){const titulo=$('#sheet h3')?.textContent?.trim()||'',comentario=!!$('#sheet #comTxt,#sheet [data-comment-compose]');if(!titulo||comentario||$('#overlay')?.classList.contains('chat-full'))return '';return userStorageKey(`rascunho:${activeTab}:${titulo}`)}
+function sheetDraftKey(){const titulo=$('#sheet h3')?.textContent?.trim()||'',comentario=!!$('#sheet #comTxt,#sheet [data-comment-compose]');if(!titulo||comentario||$('#overlay')?.classList.contains('chat-full'))return '';if(!/^(Nova matéria|Editar matéria|Sessão encerrada|Postar no feed)$/i.test(titulo))return '';return userStorageKey(`rascunho:${activeTab}:${titulo}`)}
 function sheetDraftFields(){return $$('#sheet input,#sheet textarea,#sheet select').filter(x=>x.type!=='file'&&x.type!=='password'&&!x.disabled)}
 function snapshotSheetDraft(){return sheetDraftFields().map((x,i)=>({i,id:x.id||'',name:x.name||'',type:x.type||x.tagName,value:(x.type==='checkbox'||x.type==='radio')?x.checked:x.value}))}
 function snapshotMateriaEstrutura(){const box=$('#matGrupos');if(!box)return null;return {nome:$('#matNome')?.value||'',grupos:$$('.materia-grupo-editor',box).map(g=>({gid:g.dataset.gid||'',nome:$('.materia-grupo-top input',g)?.value||'',itens:Array.from($('.materia-editor-list',g)?.children||[]).map(i=>({cid:i.dataset.cid||'',parentId:i.dataset.parentId||'',nivel:Number(i.dataset.nivel||0),nome:$('textarea',i)?.value||''}))}))}}
