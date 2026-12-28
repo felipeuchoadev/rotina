@@ -27,6 +27,14 @@ pushRouter.post('/subscribe', async (req, res) => {
   res.json({ ok: true });
 });
 
+// Token FCM do APK (entrega nativa quando o app está fechado)
+pushRouter.post('/fcm-token', async (req, res) => {
+  const token = String(req.body?.token || '').trim();
+  if (token.length < 20 || token.length > 4096) return res.status(400).json({ erro: 'Token FCM inválido.' });
+  await prisma.fcmToken.upsert({ where: { token }, update: { usuarioId: req.userId, plataforma: String(req.body?.plataforma || 'android').slice(0,30) }, create: { token, usuarioId: req.userId, plataforma: String(req.body?.plataforma || 'android').slice(0,30) } });
+  res.json({ ok: true });
+});
+
 // Remove o vínculo deste navegador ao sair do modo suporte/entrar no ADM.
 pushRouter.delete('/subscribe', async (req,res)=>{
   const endpoint=String(req.body?.endpoint||'');

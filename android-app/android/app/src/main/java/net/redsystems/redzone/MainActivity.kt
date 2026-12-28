@@ -39,6 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.firebase.messaging.FirebaseMessaging
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
@@ -109,6 +110,10 @@ class MainActivity : ComponentActivity() {
             }
             override fun onPageFinished(view: WebView, url: String) {
                 offline.visibility = View.GONE
+                FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+                    val safe = org.json.JSONObject.quote(token)
+                    view.evaluateJavascript("window.redzoneRegisterFcmToken?.($safe)", null)
+                }
                 view.evaluateJavascript("document.documentElement.classList.add('android-app');window.dispatchEvent(new Event('redzone-native-ready'))") {}
             }
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {

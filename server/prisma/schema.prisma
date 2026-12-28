@@ -54,6 +54,7 @@ model Usuario {
   msgEnviadas  Mensagem[]   @relation("de")
   msgRecebidas Mensagem[]   @relation("para")
   pushSubs     PushSub[]
+  fcmTokens    FcmToken[]
   xpLancamentos XpLancamento[]
 
   @@map("usuarios")
@@ -123,6 +124,19 @@ model PushSub {
   criadoEm  DateTime @default(now())
 
   @@map("push_subs")
+}
+
+model FcmToken {
+  id        Int      @id @default(autoincrement())
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuarioId String
+  token     String   @unique
+  plataforma String  @default("android")
+  criadoEm  DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([usuarioId])
+  @@map("fcm_tokens")
 }
 
 model Mensagem {

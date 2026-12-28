@@ -846,6 +846,7 @@ async function api(path,{method='GET',body,auth=true}={}){
   if(!res.ok){ const e=new Error((data&&data.erro)||('HTTP '+res.status)); e.status=res.status; e.data=data; throw e; }
   return data;
 }
+window.redzoneRegisterFcmToken = async token => { try { if(token && S?.token) await api('/push/fcm-token',{method:'POST',body:{token,plataforma:'android'}}); } catch {} };
 async function uploadMedia(file,opcoes={}){
   let arquivo=file;
   if(file?.type?.startsWith('image/')&&!file.type.includes('gif')){ try{ const bmp=await createImageBitmap(file), max=1800, escala=Math.min(1,max/Math.max(bmp.width,bmp.height)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(bmp.width*escala));c.height=Math.max(1,Math.round(bmp.height*escala));c.getContext('2d',{alpha:false}).drawImage(bmp,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));bmp.close?.();if(blob&&blob.size<file.size)arquivo=new File([blob],(file.name||'imagem').replace(/\.[^.]+$/,'.jpg'),{type:'image/jpeg'}); }catch(e){} }
