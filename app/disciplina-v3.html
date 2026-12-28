@@ -893,7 +893,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v209';
+const APP_BUILD = 'redzone-v210';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -1661,14 +1661,14 @@ function go(tab, isBack, restaurarSalvo=false){
 }
 
 function chavePermissoesIniciais(){ return `rz:permissions:v1:${currentUser||S?.profile?.username||'usuario'}`; }
-function permissoesIniciaisConcluidas(){ try{return !!S?.config?.permissionsPrepared||!!localStorage.getItem(chavePermissoesIniciais())}catch(e){return !!S?.config?.permissionsPrepared} }
+function permissoesIniciaisConcluidas(){ try{return S?.config?.permissionsPrepared===true && !!localStorage.getItem(chavePermissoesIniciais())}catch(e){return false} }
 async function solicitarPermissoesIniciais(){
   if(!S||S.profile.isAdmin||emModoSuporte()||permissoesIniciaisConcluidas()) return;
   openSheet(`<div class="permission-onboarding">
     <div style="font-size:44px;margin-bottom:8px">🛡️</div>
     <h3>Preparar o REDZONE</h3>
-    <p class="muted">Escolha se deseja liberar os recursos do aplicativo. Notificações são opcionais e podem ser ativadas depois nas configurações.</p>
-    <div class="rowitem"><div style="font-size:25px">🔔</div><div class="txt"><div class="t">Notificações</div><div class="s">Opcional. Android local no APK; Web Push em navegadores compatíveis.</div></div></div>
+    <p class="muted">Para usar o REDZONE completo, libere as permissões pendentes. O aviso volta a aparecer enquanto houver alguma pendência.</p>
+    <div class="rowitem"><div style="font-size:25px">🔔</div><div class="txt"><div class="t">Notificações</div><div class="s">Alertas, mensagens, lembretes e missões do REDZONE.</div></div></div>
     <div class="rowitem"><div style="font-size:25px">📷</div><div class="txt"><div class="t">Câmera</div><div class="s">Fotos e vídeos feitos dentro do aplicativo.</div></div></div>
     <div class="rowitem"><div style="font-size:25px">🎙️</div><div class="txt"><div class="t">Microfone</div><div class="s">Áudios e gravações de vídeo com som.</div></div></div>
     <p class="small muted">O sistema do celular pode mostrar confirmações oficiais de segurança. Se uma permissão for negada, libere-a depois nas configurações do REDZONE.</p>
@@ -1680,7 +1680,7 @@ async function solicitarPermissoesIniciais(){
     const resultado={notificacoes:'indisponivel',camera:'indisponivel',microfone:'indisponivel',em:new Date().toISOString()};
     try{
       if(window.RedzoneNative?.requestInitialPermissions){
-        window.RedzoneNative.requestInitialPermissions();
+        window.RedzoneNative.requestInitialPermissions(); window.RedzoneNative.requestNotificationPermission?.();
         resultado.camera='solicitada'; resultado.microfone='solicitada'; resultado.notificacoes='opcional';
       } else if(navigator.mediaDevices?.getUserMedia){
         const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
@@ -1693,12 +1693,13 @@ async function solicitarPermissoesIniciais(){
       // ativa o recurso nas configurações, e nunca neste pedido de câmera.
     }catch(e){ resultado.notificacoes='negada'; }
     try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify(resultado))}catch(e){}
-    S.config.permissionsPrepared=true; await save('config');
+    const tudoOk=resultado.camera==='permitida'&&resultado.microfone==='permitida'&&resultado.notificacoes==='granted';
+    S.config.permissionsPrepared=tudoOk; await save('config');
     closeSheet();
     toast(resultado.notificacoes==='granted'&&resultado.camera==='permitida'?'REDZONE pronto. Permissões configuradas. ✅':window.RedzoneNative?'Confirme as permissões nas janelas oficiais do REDZONE.':'Permissões registradas. Você pode alterá-las nas configurações do aparelho.');
   };
 }
-window.redzoneNativePermissionsResult=async(grants)=>{try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify({...grants,em:new Date().toISOString()}))}catch(e){};const recebeuNotif=Object.hasOwn(grants||{},'notifications')||Object.hasOwn(grants||{},'POST_NOTIFICATIONS');if(S&&recebeuNotif){S.config.notif=grants?.notifications===true||grants?.POST_NOTIFICATIONS===true;await save('config')}toast(recebeuNotif?(S?.config?.notif?'Notificações permitidas no Android. ✅':'O Android não autorizou notificações. Você pode liberar nas configurações do aparelho.'):'Permissões de câmera e microfone atualizadas. ✅')};
+window.redzoneNativePermissionsResult=async(grants)=>{const g={...grants,em:new Date().toISOString()};try{localStorage.setItem(chavePermissoesIniciais(),JSON.stringify(g))}catch(e){};const recebeuNotif=Object.hasOwn(grants||{},'notifications')||Object.hasOwn(grants||{},'POST_NOTIFICATIONS');if(S&&recebeuNotif){S.config.notif=grants?.notifications===true||grants?.POST_NOTIFICATIONS===true;S.config.permissionsPrepared=!!(grants?.camera&&grants?.microphone&&S.config.notif);await save('config')}toast(recebeuNotif?(S?.config?.notif?'Notificações permitidas no Android. ✅':'O Android não autorizou notificações. Libere nas configurações.'):'Permissões de câmera e microfone atualizadas. ✅')};
 
 async function enterApp(){
   await sincronizarRelogioBrasilia();
