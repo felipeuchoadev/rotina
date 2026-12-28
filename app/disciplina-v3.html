@@ -1285,7 +1285,7 @@ async function loadUserData(){
     rotinaPlano:    g('rotina:plano', {dias:{}, padrao:''}),   // (legado) plano por dia em texto
     rotinaDias:     g('rotina:dias', {}),   // atividades por dia: {iso:[{id,nome,hora,done}]}
     alarmes:        g('rotina:alarmes', []),
-    config:         g('config', {editMode:false, tryHard:false, notif:false}),
+    config:         g('config', {editMode:false, tryHard:false, notif:false, notifCats:{social:true,routine:true,training:true,study:true,food:true,finance:true,system:true}}),
     datas:          g('datas', []),   // aniversários + datas importantes
     recordacoes:    g('recordacoes', []),   // memórias: mídia por data (treino/alim/estudo)
     financas:       g('financas:dados', {renda:0,contas:[],gastos:[]}),
