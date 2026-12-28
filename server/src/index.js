@@ -16,6 +16,7 @@ import { pushRouter } from './routes/push.js';
 import { uploadRouter } from './routes/upload.js';
 import { adminRouter } from './routes/admin.js';
 import { avisosRouter } from './routes/avisos.js';
+import { alimentacaoRouter } from './routes/alimentacao.js';
 import { initRealtime, watchDeploys } from './realtime.js';
 import { iniciarAgenda } from './lib/agenda.js';
 import { protegerRotasAssincronas } from './lib/async-router.js';
@@ -27,7 +28,7 @@ const CORS_ORIGINS = (process.env.CORS_ORIGINS || '').split(',').map((s) => s.tr
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 const APP_DIR = process.env.APP_DIR || path.resolve(__dirname, '../../app');
 
-for (const router of [authRouter, perfilRouter, stateRouter, batalhaRouter, dmRouter, pushRouter, uploadRouter, adminRouter, avisosRouter]) {
+for (const router of [authRouter, perfilRouter, stateRouter, batalhaRouter, dmRouter, pushRouter, uploadRouter, adminRouter, avisosRouter, alimentacaoRouter]) {
   protegerRotasAssincronas(router);
 }
 
@@ -55,6 +56,7 @@ app.use('/api/push', pushRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/avisos', avisosRouter);
+app.use('/api/alimentacao', alimentacaoRouter);
 
 // 404 e handler de erro
 app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));

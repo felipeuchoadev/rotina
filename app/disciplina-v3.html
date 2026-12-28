@@ -3450,7 +3450,13 @@ function renderAlimAnalise(){
     partes.push(aguaOk>=5?'💧 Hidratação em dia ('+aguaOk+'/7 dias na meta).':'💧 Só '+aguaOk+'/7 dias bateu a meta de água. Bebe mais.');
     msg=partes.join(' ');
   }
-  $('#alimAnalise').innerHTML=`<div class="card"><div class="h">Análise da semana</div><p style="font-size:15.5px;line-height:1.5">${msg}</p></div>`;
+  $('#alimAnalise').innerHTML=`<div class="card"><div class="h">Análise da semana</div><p style="font-size:15.5px;line-height:1.5">${msg}</p><button class="btn sm" id="alimGemini" style="margin-top:10px">✦ Análise avançada com Gemini</button><div id="alimGeminiOut" class="small" style="margin-top:10px"></div></div>`;
+  $('#alimGemini').onclick=async()=>{
+    const out=$('#alimGeminiOut'); out.textContent='Analisando seus registros…';
+    const refeicoes=[]; DIAS.forEach(d=>(S.alimSemana[d]||[]).forEach(r=>refeicoes.push({dia:d,nome:r.nome||'',descricao:r.desc||'',registrada:!!r.done})));
+    try { const r=await api('/alimentacao/analise-ia',{method:'POST',body:{refeicoes}}); out.textContent=r.texto||'Sem resposta da IA.'; }
+    catch(e){ out.textContent=e?.message||'A IA alimentar ainda não está configurada no servidor.'; }
+  };
 }
 function renderAlimPeso(){
   const p=S.profile;

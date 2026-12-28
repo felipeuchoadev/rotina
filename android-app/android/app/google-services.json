@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "325634656740",
+    "project_id": "redzone-177fc",
+    "storage_bucket": "redzone-177fc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:325634656740:android:2d7169f10428558aa79ff1",
+        "android_client_info": {
+          "package_name": "net.redsystems.redzone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkMZfnsfkp1Ef8R85BGRl7lBSn1aYRzJA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
