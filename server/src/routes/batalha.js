@@ -35,7 +35,8 @@ async function notificar(usuarioId, tipo, texto, deUsername, alvoPostId, alvoCom
     : deUsername ? ('/rotina/#u=' + encodeURIComponent(deUsername))
     : '/rotina/#tab=batalha';
   const titulos={curtida:'❤️ REDZONE · Curtida',comentario:'💬 REDZONE · Comentário',resposta:'↩️ REDZONE · Resposta',seguidor:'⚔️ REDZONE · Novo recruta',pedido_seguir:'🔒 REDZONE · Pedido de seguir',pedido_aceito:'✅ REDZONE · Pedido aceito',curtida_comentario:'❤️ REDZONE · Curtida no comentário',perfil_visto:'👁️ REDZONE · Perfil visitado',foto_vista:'📸 REDZONE · Foto visualizada'};
-  enviarPush(usuarioId, { title: titulos[tipo]||'📣 REDZONE · Nova atividade', body: texto, tag: `${tipo}-${alvoPostId||deUsername||'social'}-${Date.now()}`, url, requireInteraction:['pedido_seguir','pedido_aceito','comentario','resposta'].includes(tipo) });
+  const labels={curtida:'BATALHA · CURTIDA',comentario:'BATALHA · COMENTÁRIO',resposta:'BATALHA · RESPOSTA',seguidor:'BATALHA · NOVO RECRUTA',pedido_seguir:'BATALHA · PEDIDO',pedido_aceito:'BATALHA · ACEITO',curtida_comentario:'BATALHA · COMENTÁRIO',perfil_visto:'PERFIL · VISITA',foto_vista:'PERFIL · FOTO'};
+  enviarPush(usuarioId, { title: titulos[tipo]||'📣 REDZONE · Nova atividade', body: texto, label:labels[tipo]||'REDZONE · CENTRAL', category:'social', action:['pedido_seguir','pedido_aceito'].includes(tipo)?'VER PEDIDO':'ABRIR BATALHA', tag: `${tipo}-${alvoPostId||deUsername||'social'}-${Date.now()}`, url, requireInteraction:['pedido_seguir','pedido_aceito','comentario','resposta'].includes(tipo) });
 }
 async function contextoSocial(userId) {
   const [blkEu, blkMe, sigo] = await Promise.all([
