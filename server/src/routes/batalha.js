@@ -34,7 +34,8 @@ async function notificar(usuarioId, tipo, texto, deUsername, alvoPostId, alvoCom
   const url = alvoPostId ? ('/rotina/#post=' + alvoPostId + (alvoCommentId ? '&comment=' + alvoCommentId : ''))
     : deUsername ? ('/rotina/#u=' + encodeURIComponent(deUsername))
     : '/rotina/#tab=batalha';
-  enviarPush(usuarioId, { title: 'REDZONE', body: texto, tag: `${tipo}-${alvoPostId||deUsername||'social'}-${Date.now()}`, url });
+  const titulos={curtida:'❤️ REDZONE · Curtida',comentario:'💬 REDZONE · Comentário',resposta:'↩️ REDZONE · Resposta',seguidor:'⚔️ REDZONE · Novo recruta',pedido_seguir:'🔒 REDZONE · Pedido de seguir',pedido_aceito:'✅ REDZONE · Pedido aceito',curtida_comentario:'❤️ REDZONE · Curtida no comentário',perfil_visto:'👁️ REDZONE · Perfil visitado',foto_vista:'📸 REDZONE · Foto visualizada'};
+  enviarPush(usuarioId, { title: titulos[tipo]||'📣 REDZONE · Nova atividade', body: texto, tag: `${tipo}-${alvoPostId||deUsername||'social'}-${Date.now()}`, url, requireInteraction:['pedido_seguir','pedido_aceito','comentario','resposta'].includes(tipo) });
 }
 async function contextoSocial(userId) {
   const [blkEu, blkMe, sigo] = await Promise.all([
