@@ -836,7 +836,7 @@ function userStorageKey(nome){ const dono=tokenOwner(); return dono?`disc:user:$
 function limparLocalDoUsuario(dono){ if(!dono) return; try{ const ks=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(Boolean); ks.filter(k=>k.startsWith(`disc:user:${dono}:`)).forEach(k=>localStorage.removeItem(k)); }catch{} }
 function limparLegadoGlobal(){ try{ const ks=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(Boolean); ['disc:queue','disc:cache:me','disc:cache:st',...ks.filter(k=>k.startsWith('disc:local:'))].forEach(k=>localStorage.removeItem(k)); }catch{} }
 function setToken(t){ const anterior=tokenOwner(authToken), proximo=tokenOwner(t); // Ao expirar, preserve cache/fila para recuperar o progresso após novo login.
-  if(anterior&&proximo&&anterior!==proximo) limparLocalDoUsuario(anterior); authToken=t; if(t) localStorage.setItem('disc:token',t); else localStorage.removeItem('disc:token'); if(!t) try{sirenStop();}catch{} }
+  if(anterior&&proximo&&anterior!==proximo) limparLocalDoUsuario(anterior); authToken=t; if(t) localStorage.setItem('disc:token',t); else localStorage.removeItem('disc:token'); if(t&&window._fcmToken) window.redzoneRegisterFcmToken(window._fcmToken); if(!t) try{sirenStop();}catch{} }
 limparLegadoGlobal();
 async function api(path,{method='GET',body,auth=true}={}){
   const headers={}; if(body!==undefined) headers['Content-Type']='application/json';
@@ -846,7 +846,7 @@ async function api(path,{method='GET',body,auth=true}={}){
   if(!res.ok){ const e=new Error((data&&data.erro)||('HTTP '+res.status)); e.status=res.status; e.data=data; throw e; }
   return data;
 }
-window.redzoneRegisterFcmToken = async token => { try { if(token && S?.token) await api('/push/fcm-token',{method:'POST',body:{token,plataforma:'android'}}); } catch {} };
+window.redzoneRegisterFcmToken = async token => { window._fcmToken=token; try { if(token && authToken) await api('/push/fcm-token',{method:'POST',body:{token,plataforma:'android'}}); } catch {} };
 async function uploadMedia(file,opcoes={}){
   let arquivo=file;
   if(file?.type?.startsWith('image/')&&!file.type.includes('gif')){ try{ const bmp=await createImageBitmap(file), max=1800, escala=Math.min(1,max/Math.max(bmp.width,bmp.height)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(bmp.width*escala));c.height=Math.max(1,Math.round(bmp.height*escala));c.getContext('2d',{alpha:false}).drawImage(bmp,0,0,c.width,c.height);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));bmp.close?.();if(blob&&blob.size<file.size)arquivo=new File([blob],(file.name||'imagem').replace(/\.[^.]+$/,'.jpg'),{type:'image/jpeg'}); }catch(e){} }
