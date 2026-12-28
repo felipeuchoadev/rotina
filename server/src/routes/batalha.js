@@ -251,11 +251,12 @@ batalhaRouter.get('/perfil/:username', async (req, res) => {
   const u = await prisma.usuario.findUnique({ where: { username: String(req.params.username).toLowerCase() } });
   if (!u) return res.status(404).json({ erro: 'Usuário não encontrado.' });
   const isEu = u.id === req.userId;
-  const [seguidores, seguindo, sigoEu, pedidoEu, blkEu, blkMe] = await Promise.all([
+  const [seguidores, seguindo, sigoEu, pedidoEu, pedidoRecebido, blkEu, blkMe] = await Promise.all([
     prisma.follow.count({ where: { seguidoId: u.id } }),
     prisma.follow.count({ where: { seguidorId: u.id } }),
     prisma.follow.findUnique({ where: { seguidorId_seguidoId: { seguidorId: req.userId, seguidoId: u.id } } }),
     prisma.followRequest.findUnique({ where: { deId_paraId: { deId: req.userId, paraId: u.id } } }),
+    prisma.followRequest.findUnique({ where: { deId_paraId: { deId: u.id, paraId: req.userId } } }),
     prisma.block.findUnique({ where: { usuarioId_bloqueadoId: { usuarioId: req.userId, bloqueadoId: u.id } } }),
     prisma.block.findUnique({ where: { usuarioId_bloqueadoId: { usuarioId: u.id, bloqueadoId: req.userId } } }),
   ]);
@@ -267,7 +268,7 @@ batalhaRouter.get('/perfil/:username', async (req, res) => {
   }) : [];
   res.json({
     usuario: { id: u.id, username: u.username, nomeGuerra: u.nomeGuerra, bio:u.bio, fotoUrl: u.fotoUrl, genero: u.genero, privado: u.privado, idade: u.idade, pesoKg: u.pesoKg, alturaCm: u.alturaCm, xp: u.xp, patente: rankOf(u.xp).id, patenteNome: rankOf(u.xp).name, recordes: null },
-    seguidores, seguindo, isEu, isSeguindo: !!sigoEu, pedidoPendente: !!pedidoEu, euBloqueei: !!blkEu, meBloqueou, podeVer: podeVer && !meBloqueou, posts,
+    seguidores, seguindo, isEu, isSeguindo: !!sigoEu, pedidoPendente: !!pedidoEu, pedidoRecebido: !!pedidoRecebido, euBloqueei: !!blkEu, meBloqueou, podeVer: podeVer && !meBloqueou, posts,
   });
 });
 

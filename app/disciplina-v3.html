@@ -892,7 +892,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v206';
+const APP_BUILD = 'redzone-v207';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -4528,7 +4528,8 @@ async function abrirPerfil(username){
   catch(e){ $('#sheet').innerHTML='<button class="sheet-close" onclick="closeSheet()">×</button><p class="err" style="padding:20px 0">Não foi possível abrir o perfil.</p>'; return; }
   const u=d.usuario; const r=rankOf(u.xp||0);
   if(!d.isEu&&!sessionStorage.getItem('rz:admin:returnToken'))api('/batalha/perfil/'+encodeURIComponent(username)+'/visualizacao',{method:'POST',body:{tipo:'perfil'}}).catch(()=>{});
-  const acoes = d.isEu ? '' : d.meBloqueou ? '<p class="muted small">Este usuário te bloqueou.</p>' : `
+  const acoes = d.isEu ? '' : d.meBloqueou ? '<p class="muted small">Este usuário te bloqueou.</p>' : d.pedidoRecebido ? `
+    <div style="display:flex;gap:8px;margin:14px 0"><button class="btn" id="pfAceitar" style="flex:1">Aceitar pedido</button><button class="btn ghost" id="pfRecusar" style="flex:1">Recusar</button></div>` : `
     <div style="display:flex;gap:8px;margin:14px 0">
       <button class="btn ${d.isSeguindo||d.pedidoPendente?'ghost':''}" id="pfSeguir" style="flex:1">${d.isSeguindo?'Seguindo ✓':d.pedidoPendente?'Pedido enviado':'＋ Seguir'}</button>
       <button class="btn ghost" id="pfMsg" style="flex:1">✉️ Mensagem</button>
@@ -4558,6 +4559,7 @@ async function abrirPerfil(username){
     <div class="section-title" style="margin-top:6px">Publicações</div>
     ${grade}`);
   if(!d.isEu && !d.meBloqueou){
+    if(d.pedidoRecebido){ $('#pfAceitar').onclick=async()=>{await api('/batalha/pedidos-seguir/'+encodeURIComponent(u.username)+'/aceitar',{method:'POST'}); toast('Pedido aceito.'); abrirPerfil(username);}; $('#pfRecusar').onclick=async()=>{await api('/batalha/pedidos-seguir/'+encodeURIComponent(u.username)+'/recusar',{method:'POST'}); toast('Pedido recusado.'); abrirPerfil(username);}; }
     $('#pfSeguir').onclick=async()=>{ try{ await api('/batalha/seguir/'+u.username,{method:'POST'}); abrirPerfil(username); }catch(e){ toast('Falha.'); } };
     $('#pfBloquear').onclick=async()=>{ try{ const x=await api('/batalha/bloquear/'+u.username,{method:'POST'}); toast(x.bloqueado?'Usuário bloqueado.':'Desbloqueado.'); closeSheet(); renderBatalha(); }catch(e){ toast('Falha.'); } };
     $('#pfMsg').onclick=()=>abrirChat(u.username);
