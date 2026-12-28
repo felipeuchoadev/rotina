@@ -892,7 +892,7 @@ setInterval(()=>{ if(authToken&&offQueue().length&&navigator.onLine) flushQueue(
 
 /* id único DESTE aparelho/aba — usado pra não ecoar de volta a própria escrita no sync ao vivo */
 const CLIENT_ID = (Math.random().toString(36).slice(2)+'-'+Date.now().toString(36));
-const APP_BUILD = 'redzone-v207';
+const APP_BUILD = 'redzone-v208';
 const APP_VERSION_LABEL = 'v1.8';
 // evita re-render que rouba o foco enquanto a pessoa digita (o dado já foi aplicado em S de qualquer forma)
 let _mediaUploadBusy=0;
@@ -3618,7 +3618,7 @@ function alarmeSheet(id){
 }
 function alarmOccurrence(a){return `${todayISO()}:${a.hora}`;}
 async function dispararAlarme(a){if(_alarmActive)return;_alarmActive=a;a.lastFired=alarmOccurrence(a);save('rotina:alarmes');const chave=alarmOccurrence(a)+':'+a.id,tentativas=_alarmSnoozes.get(chave)||0,tryHard=!!S.config.tryHard;$('#alarmClock').textContent=a.hora;$('#alarmTitle').textContent=a.nome||'ALARME';$('#alarmHelp').textContent=tryHard?'MODO TRY HARD: sem adiamento. Cumpra e desligue.':'O alarme continuará tocando até você desligar.';const adiar=$('#alarmSnooze');adiar.hidden=tryHard||tentativas>=3;adiar.textContent=`ADIAR 5 MINUTOS (${tentativas}/3)`;$('#alarmOverlay').classList.add('show');try{const intensidade=Math.max(20,Math.min(100,Number(a.intensidade)||({normal:55,alto:82,maximo:100}[a.volume]||100)));_alarmAudio=criarSomAlarme(a.som,intensidade)||new Audio(a.som==='custom'&&a.customUrl?a.customUrl:'siren.mp3');if(_alarmAudio instanceof Audio){_alarmAudio.loop=true;_alarmAudio.playbackRate=a.som==='grave'?.78:a.som==='rapida'?1.22:1;_alarmAudio.preservesPitch=false;_alarmAudio.volume=intensidade/100}await _alarmAudio.play();if(tryHard)tocarTodosSonsTryHard();}catch(e){toast('Toque em DESLIGAR para confirmar o alarme.');}if(navigator.vibrate)_alarmVib=setInterval(()=>navigator.vibrate([900,200,900]),2200);try{_alarmWake=await navigator.wakeLock?.request('screen');}catch(e){}}
-function silenciarAlarmeAtual(){try{_alarmAudio?.pause();if(_alarmAudio)_alarmAudio.currentTime=0;}catch(e){}clearInterval(_alarmVib);navigator.vibrate?.(0);try{_alarmWake?.release();}catch(e){}$('#alarmOverlay').classList.remove('show');_alarmAudio=null;_alarmActive=null;_alarmWake=null;}
+function silenciarAlarmeAtual(){try{_alarmAudio?.pause();if(_alarmAudio)_alarmAudio.currentTime=0;}catch(e){}clearInterval(_alarmVib);navigator.vibrate?.(0);try{_alarmWake?.release();}catch(e){}try{window.RedzoneNative?.stopAlarm?.()}catch(e){}$('#alarmOverlay').classList.remove('show');_alarmAudio=null;_alarmActive=null;_alarmWake=null;}
 function pararAlarme(){if(!_alarmActive)return;clearTimeout(_alarmSnoozeTimer);silenciarAlarmeAtual();}
 function adiarAlarme(){const a=_alarmActive;if(!a||S.config.tryHard)return;const chave=alarmOccurrence(a)+':'+a.id,n=(_alarmSnoozes.get(chave)||0)+1;if(n>3)return toast('Você já usou os 3 adiamentos deste alarme.');_alarmSnoozes.set(chave,n);silenciarAlarmeAtual();toast(`Alarme adiado por 5 minutos · ${n}/3.`);clearTimeout(_alarmSnoozeTimer);_alarmSnoozeTimer=setTimeout(()=>{if(a.ativo!==false)dispararAlarme(a)},5*60*1000);}
 $('#alarmStop').onclick=pararAlarme;
