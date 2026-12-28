@@ -3362,7 +3362,7 @@ function renderAlimentacao(){
 }
 function renderGraficoAgua(){
   const box=$('#aguaGraf');if(!box)return;
-  const dias=Object.entries(S.agua||{}).filter(([,v])=>Number(v)>0).sort(([a],[b])=>b.localeCompare(a)).slice(0,14);
+  const dias=Object.entries(S.agua||{}).filter(([,v])=>Number(v)>0).sort(([a],[b])=>a.localeCompare(b)).slice(-14);
   if(!dias.length){box.innerHTML='<div class="card muted small">Nenhum consumo registrado ainda. Seus dados reais aparecerão aqui.</div>';return;}
   const max=Math.max(Number(S.profile.metaAgua)||1,...dias.map(([,v])=>Number(v)||0));
   box.innerHTML=`<div class="card"><div class="water-chart-scroll"><div class="report-bars water-bars">${dias.map(([d,v])=>`<div class="bar" title="${d.slice(8,10)}/${d.slice(5,7)}: ${Number(v).toLocaleString('pt-BR')} ml" style="height:${Math.max(6,Math.round(Number(v)/max*118))}px;background:linear-gradient(180deg,var(--accent2),var(--accent))"><b>${Number(v).toLocaleString('pt-BR')}</b><span>${d.slice(8,10)}/${d.slice(5,7)}</span></div>`).join('')}</div></div><p class="small muted">Consumo de água realmente registrado por dia. Deslize para ver todo o histórico.</p></div>`;
@@ -3450,17 +3450,17 @@ function renderAlimAnalise(){
     partes.push(aguaOk>=5?'💧 Hidratação em dia ('+aguaOk+'/7 dias na meta).':'💧 Só '+aguaOk+'/7 dias bateu a meta de água. Bebe mais.');
     msg=partes.join(' ');
   }
-  $('#alimAnalise').innerHTML=`<div class="card"><div class="h">Análise da semana</div><p style="font-size:15.5px;line-height:1.5">${msg}</p><button class="btn sm" id="alimGemini" style="margin-top:10px">✦ Análise avançada com Gemini</button><div id="alimGeminiOut" class="small" style="margin-top:10px"></div></div>`;
+  $('#alimAnalise').innerHTML=`<div class="card"><div class="h">Avaliação da alimentação</div><p style="font-size:15.5px;line-height:1.5">${msg}</p><div class="field" style="margin-top:10px"><label>Converse com o conselheiro alimentar</label><input id="alimGeminiGoal" placeholder="Ex: quero perder peso sem perder força"></div><button class="btn sm" id="alimGemini" style="margin-top:4px">💬 Avaliar minha alimentação</button><div id="alimGeminiOut" class="small" style="margin-top:10px"></div></div>`;
   $('#alimGemini').onclick=async()=>{
     const out=$('#alimGeminiOut'); out.textContent='Analisando seus registros…';
     const refeicoes=[]; DIAS.forEach(d=>(S.alimSemana[d]||[]).forEach(r=>refeicoes.push({dia:d,nome:r.nome||'',descricao:r.desc||'',registrada:!!r.done})));
-    try { const r=await api('/alimentacao/analise-ia',{method:'POST',body:{refeicoes}}); out.textContent=r.texto||'Sem resposta da IA.'; }
+    try { const r=await api('/alimentacao/analise-ia',{method:'POST',body:{refeicoes,objetivo:$('#alimGeminiGoal')?.value?.trim()||''}}); out.textContent=r.texto||'Sem resposta da IA.'; }
     catch(e){ out.textContent=e?.message||'A IA alimentar ainda não está configurada no servidor.'; }
   };
 }
 function renderAlimPeso(){
   const p=S.profile;
-  const hist=S.pesos.slice(-12).reverse();
+  const hist=S.pesos.slice(-12);
   const first=S.pesos[0]?.peso, last=S.pesos[S.pesos.length-1]?.peso;
   const delta = (first!=null&&last!=null)? (last-first) : 0;
   $('#alimPeso').innerHTML=`<div class="card">
@@ -3469,7 +3469,7 @@ function renderAlimPeso(){
       <button class="btn sm" id="pesoSave">Salvar</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="h">Histórico de pesos</div><button class="btn sm ghost" id="pesoEdit">${S.config.editMode?'Concluir edição':'Editar'}</button></div>
-    ${hist.length?`<div class="report-bars">${(()=>{ const min=Math.min(...hist.map(h=>h.peso))-1, max=Math.max(...hist.map(h=>h.peso))+1; return hist.map(h=>`<div class="bar" title="${h.dateISO}" style="height:${Math.round((h.peso-min)/(max-min)*110)+3}px"><b>${fmtPeso(h.peso)}</b><span>${h.dateISO.slice(8,10)}/${h.dateISO.slice(5,7)}</span></div>`).join(''); })()}</div><div style="display:grid;gap:6px;margin-top:10px">${hist.map((h,i)=>`<div class="rowitem" style="margin:0;padding:9px 11px"><div class="txt"><div class="t">${fmtPeso(h.peso)} kg</div><div class="s">${new Date(h.dateISO+'T00:00:00').toLocaleDateString('pt-BR')}</div></div>${S.config.editMode?`<button class="pencil" data-peso-del="${esc(String(h.updatedAt||h.dateISO))}" aria-label="Excluir peso">🗑️</button>`:''}</div>`).join('')}</div>`:'<p class="muted small">Sem registros de peso ainda.</p>'}
+    ${hist.length?`<div class="report-bars">${(()=>{ const min=Math.min(...hist.map(h=>h.peso))-1, max=Math.max(...hist.map(h=>h.peso))+1; return hist.map(h=>`<div class="bar" title="${h.dateISO}" style="height:${Math.round((h.peso-min)/(max-min)*110)+3}px"><b>${fmtPeso(h.peso)}</b><span>${h.dateISO.slice(8,10)}/${h.dateISO.slice(5,7)}</span></div>`).join(''); })()}</div>${S.config.editMode?`<div style="display:grid;gap:6px;margin-top:10px">${hist.map((h,i)=>`<div class="rowitem" style="margin:0;padding:9px 11px"><div class="txt"><div class="t">${fmtPeso(h.peso)} kg</div><div class="s">${new Date(h.dateISO+'T00:00:00').toLocaleDateString('pt-BR')}</div></div><button class="pencil" data-peso-del="${esc(String(h.updatedAt||h.dateISO))}" aria-label="Excluir peso">🗑️</button></div>`).join('')}</div>`:''}`:'<p class="muted small">Sem registros de peso ainda.</p>'}
     ${first!=null?`<p class="small" style="margin-top:24px">Evolução: <b>${delta>0?'+':''}${delta.toFixed(1).replace('.',',')} kg</b> desde o início. ${delta<0?'Secando, soldado. Continua.':delta>0?'Subiu — se é massa, ok; se é gordura, ajusta a dieta.':'Estável.'}</p>`:''}
   </div>`;
   $('#pesoEdit').onclick=()=>{S.config.editMode=!S.config.editMode;renderAlimPeso();};
