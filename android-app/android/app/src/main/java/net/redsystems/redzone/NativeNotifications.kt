@@ -18,7 +18,20 @@ import org.json.JSONObject
 
 object NativeNotifications {
     private val channels=listOf("routine" to "Rotina", "training" to "Treinos", "study" to "Estudos", "food" to "Alimentação", "finance" to "Finanças", "social" to "Mensagens e Batalha", "system" to "REDZONE")
-    fun createChannels(context:Context){if(Build.VERSION.SDK_INT<26)return;val m=context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager;channels.forEach{(id,name)->m.createNotificationChannel(NotificationChannel("redzone_$id",name,NotificationManager.IMPORTANCE_HIGH).apply{description="Avisos personalizados do REDZONE"})}}
+    fun createChannels(context:Context){
+        if(Build.VERSION.SDK_INT<26)return
+        val m=context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        channels.forEach{(id,name)->
+            val channel=NotificationChannel("redzone_$id",name,NotificationManager.IMPORTANCE_HIGH).apply{
+                description="Avisos personalizados do REDZONE"
+                enableLights(true)
+                lightColor=Color.rgb(255,59,72)
+                enableVibration(true)
+                vibrationPattern=longArrayOf(0,120,70,180)
+            }
+            m.createNotificationChannel(channel)
+        }
+    }
     fun canPost(context:Context):Boolean = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context,android.Manifest.permission.POST_NOTIFICATIONS)==android.content.pm.PackageManager.PERMISSION_GRANTED
     fun show(context:Context,raw:String):Boolean{val d=runCatching{JSONObject(raw)}.getOrNull()?:return false;return show(context,d)}
     fun show(context:Context,d:JSONObject):Boolean{
@@ -36,7 +49,8 @@ object NativeNotifications {
             builder.addAction(R.mipmap.ic_launcher,"Responder",replyIntent)
         }
         val n=builder.build()
-        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(tag,tag.hashCode(),n)
+        val manager=context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(tag,tag.hashCode(),n)
         return true
     }
 }
