@@ -22,7 +22,7 @@ object NativeNotifications {
         if(Build.VERSION.SDK_INT<26)return
         val m=context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         channels.forEach{(id,name)->
-            val channel=NotificationChannel("redzone_$id",name,NotificationManager.IMPORTANCE_HIGH).apply{
+            val channel=NotificationChannel("redzone_${id}_v2",name,NotificationManager.IMPORTANCE_HIGH).apply{
                 description="Avisos personalizados do REDZONE"
                 enableLights(true)
                 lightColor=Color.rgb(255,59,72)
@@ -42,7 +42,7 @@ object NativeNotifications {
         val url=d.optString("url",MainActivity.APP_URL);val content=PendingIntent.getActivity(context,tag.hashCode(),Intent(context,MainActivity::class.java).setData(Uri.parse(if(url.startsWith("http"))url else "https://redzone.sytes.net$url")).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val accent=runCatching{Color.parseColor(d.optString("accent","#ff3b48"))}.getOrDefault(Color.RED)
         val custom=RemoteViews(context.packageName,R.layout.notification_redzone);custom.setTextViewText(R.id.notification_category,d.optString("label","REDZONE").uppercase());custom.setTextViewText(R.id.notification_title,d.optString("title","REDZONE"));custom.setTextViewText(R.id.notification_body,d.optString("body","Você tem uma nova missão."));custom.setTextViewText(R.id.notification_action,d.optString("action","ABRIR MISSÃO")+"  ›");custom.setInt(R.id.notification_rail,"setBackgroundColor",accent);custom.setTextColor(R.id.notification_category,accent);custom.setTextColor(R.id.notification_action,accent);custom.setOnClickPendingIntent(R.id.notification_action,content)
-        val builder=NotificationCompat.Builder(context,"redzone_$category").setSmallIcon(R.mipmap.ic_launcher).setContentTitle(d.optString("title","REDZONE")).setContentText(d.optString("body")).setSubText("REDZONE").setCustomContentView(custom).setCustomBigContentView(custom).setStyle(NotificationCompat.DecoratedCustomViewStyle()).setContentIntent(content).setAutoCancel(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_HIGH).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(NotificationCompat.CATEGORY_REMINDER).setGroup("redzone_missoes").setColorized(true).setColor(accent)
+        val builder=NotificationCompat.Builder(context,"redzone_${category}_v2").setSmallIcon(R.mipmap.ic_launcher).setContentTitle(d.optString("title","REDZONE")).setContentText(d.optString("body")).setSubText("REDZONE").setCustomContentView(custom).setCustomBigContentView(custom).setStyle(NotificationCompat.DecoratedCustomViewStyle()).setContentIntent(content).setAutoCancel(true).setOnlyAlertOnce(false).setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setCategory(NotificationCompat.CATEGORY_MESSAGE).setGroup("redzone_missoes").setColorized(true).setColor(accent)
         if(category=="social"&&url.contains("#dm=")){
             val replyUrl=if(url.contains("reply=1"))url else "$url&reply=1"
             val replyIntent=PendingIntent.getActivity(context,(tag+"-reply").hashCode(),Intent(context,MainActivity::class.java).setData(Uri.parse(if(replyUrl.startsWith("http"))replyUrl else "https://redzone.sytes.net$replyUrl")).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
